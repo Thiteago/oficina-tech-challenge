@@ -1,0 +1,24 @@
+{
+  "name": "oficina-tech-challenge",
+  "version": "1.0.0",
+  "description": "",
+  "homepage": "https://github.com/Thiteago/oficina-tech-challenge#readme",
+  "bugs": {
+    "url": "https://github.com/Thiteago/oficina-tech-challenge/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Thiteago/oficina-tech-challenge.git"
+  },
+  "license": "ISC",
+  "author": "",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "dev": "node index.js"
+  },
+  "dependencies": {
+    "express": "^5.1.0"
+  }
+}
