@@ -1,0 +1,131 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  USER
+  MECHANIC
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  name      String
+  password  String
+  role      Role     @default(USER)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Client {
+  id        String   @id @default(uuid())
+  name      String
+  email     String   @unique
+  phone     String
+  address   Address  @relation(fields: [addressId], references: [id])
+  addressId String   @unique
+  document  String   @unique
+  documentType String @default("CPF")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  vehicles  Vehicle[]
+  proposals Proposal[]
+}
+
+model Address {
+  id        String   @id @default(uuid())
+  street    String
+  city      String
+  state     String
+  zipCode   String
+  country   String
+  client    Client?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Vehicle {
+  id          String   @id @default(uuid())
+  make        String
+  model       String
+  year        Int
+  vin         String   @unique
+  licensePlate String  @unique
+  client      Client   @relation(fields: [clientId], references: [id])
+  clientId    String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  proposals   Proposal[]
+}
+
+model Service_Order {
+  id          String   @id @default(uuid())
+  description String
+  status      String   @default("PENDING")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  proposal    Proposal @relation(fields: [proposalId], references: [id])
+  proposalId  String   @unique
+  services    Service[]
+}
+
+model Proposal {
+  id            String        @id @default(uuid())
+  title         String
+  description   String
+  totalAmount   Float
+  status        String        @default("PENDING")
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  client        Client        @relation(fields: [clientId], references: [id])
+  clientId      String
+  vehicle       Vehicle       @relation(fields: [vehicleId], references: [id])
+  vehicleId     String
+  serviceOrder  Service_Order?
+}
+
+model Service {
+  id            String   @id @default(uuid())
+  name          String
+  description   String
+  price         Float
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  serviceOrder  Service_Order @relation(fields: [serviceOrderId], references: [id])
+  serviceOrderId String
+  ServiceParts ServiceParts[]
+}
+
+model ServiceParts {
+  serviceId String
+  partId    String
+  quantity  Int      @default(1)
+  service   Service  @relation(fields: [serviceId], references: [id])
+  part      Part     @relation(fields: [partId], references: [id])
+  @@id([serviceId, partId])
+}
+
+model Part {
+  id          String   @id @default(uuid())
+  name        String
+  description String
+  price       Float
+  stock       Int
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  ServiceParts ServiceParts[]
+}
+
