@@ -22,8 +22,6 @@ class AuthController {
 
   async register(req, res) {
     const { email, password, name } = req.body || {};
-
-    console.log(req.body);
   
     if (!email || !password) {
       return res.status(400).json({ error: "Email and password are required" });
@@ -38,8 +36,6 @@ class AuthController {
     const newUser = await prisma.user.create({
       data: { email, password: passwordHash, name },
     });
-
-    console.log(newUser);
 
     const { token, refreshToken } = await this.#generateTokens(newUser);
 
