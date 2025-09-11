@@ -10,6 +10,6 @@ router.post("/login", (req, res) => authController.login(req, res));
 router.post("/register", (req, res) => authController.register(req, res));
 router.post("/refresh", (req, res) => authController.refresh(req, res));
 
-router.get("/current-user", authMiddleware, (req, res) => authController.getCurrentUser(req, res));
+router.get("/current_user", authMiddleware, (req, res) => authController.getCurrentUser(req, res));
 
 export default router;
