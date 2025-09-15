@@ -17,15 +17,14 @@ class AuthController {
         user: {
           id: result.data.user.id,
           email: result.data.user.email,
-          name: result.data.user.name
+          name: result.data.user.name,
+          role: result.data.user.role
         }
       });
   }
 
   async register(req, res) {
-    const { email, password, name } = req.body || {};
-    
-    const result = await authService.registerUser(email, password, name);
+    const result = await authService.registerUser(req.body);
 
     if (result.status != 201) {
       return res.status(result.status).json({ error: result.error });
@@ -38,7 +37,8 @@ class AuthController {
         user: {
           id: result.data.user.id,
           email: result.data.user.email,
-          name: result.data.user.name
+          name: result.data.user.name,
+          role: result.data.user.role
         }
       }
     );

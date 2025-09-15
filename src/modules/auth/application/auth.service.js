@@ -26,24 +26,59 @@ class AuthService {
     }
   }
 
-  async registerUser(email, password, name) {
+  async registerUser(dataForm) {
     try{
+      const { email, name, password, role, phone, document, address} = dataForm
       if (!email || !password || !name) {
         return { status: 400, error: "Email, password, and name are required" };
       }
       
       const existingUser = await prisma.user.findUnique({ where: { email } });
-      if (existingUser) {
-        return { status: 409, error: "Email already in use" };
-      }
-
+      if (existingUser) return { status: 409, error: "Email already in use" };
+      
       const passwordHash = await bcrypt.hash(password, 10);
-      const newUser = await prisma.user.create({
-        data: { email, password: passwordHash, name },
-      });
 
-      const { token, refreshToken } = await this.generateTokens(newUser);
-      return { status: 201, data: { token, refreshToken, user: newUser } };
+      const result = await prisma.$transaction(async (prisma) => {
+        const user = await prisma.user.create({
+          data: {email, name, password: passwordHash, role},
+        });
+        if (role === 'CLIENT') {
+          if (!phone || !document || !address) {
+            return { status: 400, error: "Phone, document and address are required" };
+          }
+
+          const addressRecord = await prisma.address.create({
+            data: {
+              street: address.street,
+              city: address.city,
+              state: address.state,
+              zipCode: address.zipCode,
+              country: address.country || 'Brasil',
+            },
+          });
+          await prisma.client.create({
+            data: {
+              phone,
+              document,
+              documentType: 'CPF',
+              addressId: addressRecord.id,
+              userId: user.id,
+            },
+          });
+        } else if (role === 'MECHANIC') {
+          await prisma.mechanic.create({
+            data: {userId: user.id},
+          });
+        } else if (role === 'ADMIN') {
+          await prisma.admin.create({
+            data: { userId: user.id},
+          });
+        }
+        return user;
+      });
+      
+      const { token, refreshToken } = await this.generateTokens(result);
+      return { status: 201, data: { token, refreshToken, user: result } };
     } catch (error) {
       return { status: 500, error: "Internal server error" };
     }
