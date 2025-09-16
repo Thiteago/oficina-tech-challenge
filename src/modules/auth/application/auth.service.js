@@ -28,8 +28,8 @@ class AuthService {
 
   async registerUser(dataForm) {
     try{
-      const { email, name, password, role, phone, document, address} = dataForm
-      if (!email || !password || !name) {
+      const { email, name, password, role, phone, document, address} = dataForm || {};
+      if (!email || !password || !name || !role) {
         return { status: 400, error: "Email, password, and name are required" };
       }
       
@@ -68,10 +68,6 @@ class AuthService {
         } else if (role === 'MECHANIC') {
           await prisma.mechanic.create({
             data: {userId: user.id},
-          });
-        } else if (role === 'ADMIN') {
-          await prisma.admin.create({
-            data: { userId: user.id},
           });
         }
         return user;
