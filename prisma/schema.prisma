@@ -27,7 +27,6 @@ model User {
   password  String
   role      Role     @default(CLIENT)
   client    Client?
-  admin     Admin?
   mechanic  Mechanic?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -56,15 +55,6 @@ model Client {
   updatedAt DateTime @updatedAt
   vehicles  Vehicle[]
   proposals Proposal[]
-}
-
-model Admin {
-  id        String   @id @default(uuid())
-  user      User     @relation(fields: [userId], references: [id])
-  userId    String   @unique
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  // ... outros campos
 }
 
 model Mechanic {
