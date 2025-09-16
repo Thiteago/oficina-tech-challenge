@@ -30,7 +30,7 @@ class AuthService {
     try{
       const { email, name, password, role, phone, document, address} = dataForm || {};
       if (!email || !password || !name || !role) {
-        return { status: 400, error: "Email, password, and name are required" };
+        throw new Error({ status: 400, error: "Email, password, name and role are required" });
       }
       
       const existingUser = await prisma.user.findUnique({ where: { email } });
@@ -44,7 +44,7 @@ class AuthService {
         });
         if (role === 'CLIENT') {
           if (!phone || !document || !address) {
-            return { status: 400, error: "Phone, document and address are required" };
+            throw new Error({ status: 400, error: "Phone, document and address are required" });
           }
 
           const addressRecord = await prisma.address.create({
@@ -76,6 +76,9 @@ class AuthService {
       const { token, refreshToken } = await this.generateTokens(result);
       return { status: 201, data: { token, refreshToken, user: result } };
     } catch (error) {
+      if (error.message && error.message.status){
+        return { status: error.message.status, error: error.message.error };
+      } 
       return { status: 500, error: "Internal server error" };
     }
   }
