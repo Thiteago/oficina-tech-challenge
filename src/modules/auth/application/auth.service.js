@@ -1,6 +1,7 @@
 import prisma from "../../../shared/infra/database/prisma.js";
 import bcrypt from "bcryptjs";
 import { generateToken } from "../../../shared/auth/jwt.service.js";
+import { RegisterUserValidator } from "./validators/register-user.validator.js";
 
 class AuthService {
   async authenticateUser(email, password) {
@@ -28,10 +29,12 @@ class AuthService {
 
   async registerUser(dataForm) {
     try{
-      const { email, name, password, role, phone, document, address} = dataForm || {};
-      if (!email || !password || !name || !role) {
-        throw new Error({ status: 400, error: "Email, password, name and role are required" });
+      const errors = RegisterUserValidator.validate(dataForm);
+      if (errors.length > 0) {
+        return { status: 400, error: errors };
       }
+
+      const { email, name, password, role, phone, document, documentType, address} = dataForm || {};
       
       const existingUser = await prisma.user.findUnique({ where: { email } });
       if (existingUser) return { status: 409, error: "Email already in use" };
@@ -43,10 +46,6 @@ class AuthService {
           data: {email, name, password: passwordHash, role},
         });
         if (role === 'CLIENT') {
-          if (!phone || !document || !address) {
-            throw new Error({ status: 400, error: "Phone, document and address are required" });
-          }
-
           const addressRecord = await prisma.address.create({
             data: {
               street: address.street,
@@ -60,7 +59,7 @@ class AuthService {
             data: {
               phone,
               document,
-              documentType: 'CPF',
+              documentType,
               addressId: addressRecord.id,
               userId: user.id,
             },
