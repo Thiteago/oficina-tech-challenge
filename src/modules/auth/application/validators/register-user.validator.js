@@ -1,5 +1,6 @@
 import { CPF } from "../../domain/value-objects/cpf.vo.js";
 import { CNPJ } from "../../domain/value-objects/cnpj.vo.js";
+import { Email } from "../../domain/value-objects/email.vo.js";
 
 export class RegisterUserValidator {
   static validate(data) {
@@ -12,8 +13,12 @@ export class RegisterUserValidator {
     if (!password) errors.push("Password is required");
     if (!role) errors.push("Role is required");
 
-    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      errors.push("Invalid email format");
+    if (email) {
+      try {
+        new Email(email);
+      } catch (err) {
+        errors.push(err.message);
+      }
     }
 
     if (role === "CLIENT") {
