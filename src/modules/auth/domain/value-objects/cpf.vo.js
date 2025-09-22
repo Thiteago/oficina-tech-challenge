@@ -1,7 +1,7 @@
 export class CPF {
   constructor(value) {
     if (!CPF.isValid(value)) {
-      throw new Error('CPF inválido');
+      throw new Error('CPF invalid');
     }
     this.value = CPF.clean(value);
   }
