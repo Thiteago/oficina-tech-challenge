@@ -1,7 +1,7 @@
 export class CNPJ {
   constructor(value) {
     if (!CNPJ.isValid(value)) {
-      throw new Error("CNPJ inválido");
+      throw new Error("CNPJ invalid");
     }
     this.value = CNPJ.clean(value);
   }
@@ -33,31 +33,31 @@ export class CNPJ {
         cnpj == "99999999999999")
         return false;
          
-    tamanho = cnpj.length - 2
-    numeros = cnpj.substring(0,tamanho);
-    digitos = cnpj.substring(tamanho);
-    soma = 0;
-    pos = tamanho - 7;
-    for (i = tamanho; i >= 1; i--) {
-      soma += numeros.charAt(tamanho - i) * pos--;
+    length = cnpj.length - 2
+    numbers = cnpj.substring(0,length);
+    digits = cnpj.substring(length);
+    sum = 0;
+    pos = length - 7;
+    for (i = length; i >= 1; i--) {
+      sum += numbers.charAt(length - i) * pos--;
       if (pos < 2)
             pos = 9;
     }
-    resultado = soma % 11 < 2 ? 0 : 11 - soma % 11;
-    if (resultado != digitos.charAt(0))
+    result = sum % 11 < 2 ? 0 : 11 - sum % 11;
+    if (result != digits.charAt(0))
         return false;
          
-    tamanho = tamanho + 1;
-    numeros = cnpj.substring(0,tamanho);
-    soma = 0;
-    pos = tamanho - 7;
-    for (i = tamanho; i >= 1; i--) {
-      soma += numeros.charAt(tamanho - i) * pos--;
+    length = length + 1;
+    numbers = cnpj.substring(0,length);
+    sum = 0;
+    pos = length - 7;
+    for (i = length; i >= 1; i--) {
+      sum += numbers.charAt(length - i) * pos--;
       if (pos < 2)
             pos = 9;
     }
-    resultado = soma % 11 < 2 ? 0 : 11 - soma % 11;
-    if (resultado != digitos.charAt(1))
+    result = sum % 11 < 2 ? 0 : 11 - sum % 11;
+    if (result != digits.charAt(1))
           return false;
            
     return true;
