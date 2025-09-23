@@ -1,7 +1,7 @@
 export class Email {
   constructor(value) {
     if (!Email.isValid(value)) {
-      throw new Error("Email invalid");
+      throw new Error("Email inválido");
     }
     this.value = Email.normalize(value);
   }

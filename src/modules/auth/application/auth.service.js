@@ -7,17 +7,17 @@ class AuthService {
   async authenticateUser(email, password) {
     try{
       if (!email || !password) {
-        return { status: 400, error: "Email and password are required" };
+        return { status: 400, error: "Email e senha são obrigatórios" };
       }
 
       const user = await prisma.user.findUnique({ where: { email } });
       if (!user) {
-        return { status: 401, error: "Invalid credentials" };
+        return { status: 401, error: "Credenciais inválidas" };
       }
 
       const isValid = await bcrypt.compare(password, user.password);
       if (!isValid) {
-        return { status: 401, error: "Invalid credentials" };
+        return { status: 401, error: "Credenciais inválidas" };
       }
 
       const { token, refreshToken } = await this.generateTokens(user);
@@ -37,7 +37,7 @@ class AuthService {
       const { email, name, password, role, phone, document, documentType, address} = dataForm || {};
       
       const existingUser = await prisma.user.findUnique({ where: { email } });
-      if (existingUser) return { status: 409, error: "Email already in use" };
+      if (existingUser) return { status: 409, error: "Email já está em uso" };
       
       const passwordHash = await bcrypt.hash(password, 10);
 
@@ -85,12 +85,12 @@ class AuthService {
   async refreshToken(oldRefreshToken) {
     try{
       if (!oldRefreshToken) {
-        return { status: 400, error: "Refresh token is required" };
+        return { status: 400, error: "Refresh token é obrigatório" };
       }
 
       const storedToken = await prisma.refreshToken.findUnique({ where: { token: oldRefreshToken }, include: { user: true } });
       if (!storedToken || new Date() > storedToken.expiresAt) {
-        return { status: 401, error: "Invalid or expired refresh token" };
+        return { status: 401, error: "Refresh token inválido ou expirado" };
       }
 
       const { token, refreshToken } = await this.generateTokens(storedToken.user);

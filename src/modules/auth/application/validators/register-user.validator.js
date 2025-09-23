@@ -8,10 +8,10 @@ export class RegisterUserValidator {
 
     const { email, name, password, role, phone, document, documentType, address } = data || {};
 
-    if (!email) errors.push("Email is required");
-    if (!name) errors.push("Name is required");
-    if (!password) errors.push("Password is required");
-    if (!role) errors.push("Role is required");
+    if (!email) errors.push("Email é obrigatório");
+    if (!name) errors.push("Nome é obrigatório");
+    if (!password) errors.push("Senha é obrigatório");
+    if (!role) errors.push("Role é obrigatório");
 
     if (email) {
       try {
@@ -22,9 +22,9 @@ export class RegisterUserValidator {
     }
 
     if (role === "CLIENT") {
-      if (!phone) errors.push("Phone is required for CLIENT");
-      if (!document) errors.push("Document is required for CLIENT");
-      if (!address) errors.push("Address is required for CLIENT");
+      if (!phone) errors.push("Telefone é obrigatório para cliente");
+      if (!document) errors.push("Documento é obrigatório para cliente");
+      if (!address) errors.push("Endereço é obrigatório para cliente");
 
       if (document) {
         try {
@@ -33,7 +33,7 @@ export class RegisterUserValidator {
           } else if (documentType == "CNPJ") {
             new CNPJ(document);
           } else {
-            errors.push("Invalid document type");
+            errors.push("Tipo de documento inválido. Use 'CPF' ou 'CNPJ'.");
           }
         } catch (err) {
           errors.push(err.message);

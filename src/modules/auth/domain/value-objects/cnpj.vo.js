@@ -1,7 +1,7 @@
 export class CNPJ {
   constructor(value) {
     if (!CNPJ.isValid(value)) {
-      throw new Error("CNPJ invalid");
+      throw new Error("CNPJ inválido");
     }
     this.value = CNPJ.clean(value);
   }
