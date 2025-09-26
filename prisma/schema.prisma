@@ -20,6 +20,11 @@ enum Role {
   MECHANIC
 }
 
+enum transactionType {
+  IN
+  OUT
+}
+
 model User {
   id        String   @id @default(uuid())
   email     String   @unique
@@ -127,26 +132,35 @@ model Service {
   updatedAt     DateTime @updatedAt
   serviceOrder  Service_Order @relation(fields: [serviceOrderId], references: [id])
   serviceOrderId String
-  ServiceParts ServiceParts[]
+  ServiceResources ServiceResources[]
 }
 
-model ServiceParts {
+model ServiceResources {
   serviceId String
-  partId    String
-  quantity  Int      @default(1)
+  resourceId  String
   service   Service  @relation(fields: [serviceId], references: [id])
-  part      Part     @relation(fields: [partId], references: [id])
-  @@id([serviceId, partId])
+  resource    Resource   @relation(fields: [resourceId], references: [id])
+  @@id([serviceId, resourceId])
 }
 
-model Part {
+model Resource {
   id          String   @id @default(uuid())
   name        String
   description String
   price       Float
-  stock       Int
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
-  ServiceParts ServiceParts[]
+  ServiceResources ServiceResources[]
+  stockTransactions StockTransaction[]
+}
+
+model StockTransaction {
+  id        String   @id @default(uuid())
+  resource      Resource     @relation(fields: [resourceId], references: [id])
+  resourceId    String
+  quantity  Int
+  type      transactionType @default(IN)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
