@@ -14,7 +14,7 @@ export class VehicleRepository {
 
   async findAll() {
     const vehicles = await prisma.vehicle.findMany();
-    return vehicles.map(v => new Vehicle(v));
+    return vehicles.map(vehicle => new Vehicle(vehicle));
   }
 
   async update(id, data) {
@@ -41,6 +41,6 @@ export class VehicleRepository {
 
   async findByClientId(clientId) {
     const vehicles = await prisma.vehicle.findMany({ where: { clientId } });
-    return vehicles.map(v => new Vehicle(v));
+    return vehicles.map(vehicle => new Vehicle(vehicle));
   }
 }
