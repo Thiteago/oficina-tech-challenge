@@ -26,6 +26,6 @@ export class Plate {
 
   static isValid(plate) {
     if (!plate) return false;
-    return REGEX_ANTIGA.test(plate) || REGEX_MERCOSUL.test(plate);
+    return Plate.REGEX_ANTIGA.test(plate) || Plate.REGEX_MERCOSUL.test(plate);
   }
 }
