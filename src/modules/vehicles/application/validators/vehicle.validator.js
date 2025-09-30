@@ -2,13 +2,14 @@ import prisma from "../../../../shared/infra/database/prisma.js";
 import { Plate } from "../../domain/value-objects/plate.vo.js";
 
 export class VehicleValidator {
-  constructor(vehicleRepository) {
+  constructor(data, vehicleRepository) {
     this.vehicleRepository = vehicleRepository;
+    this.data = data || {};
   }
 
-  async validateBase(data) {
+  async validateBase() {
     const errors = [];
-    const { make, model, year, vin, licensePlate, clientId } = data || {};
+    const { make, model, year, vin, licensePlate, clientId } = this.data || {};
 
     if (!make) errors.push("Marca é obrigatória");
     if (!model) errors.push("Modelo é obrigatório");
@@ -25,10 +26,10 @@ export class VehicleValidator {
     return errors;
   }
 
-  async validateCreate(data) {
-    const errors = await this.validateBase(data);
+  async validateCreate() {
+    const errors = await this.validateBase(this.data)
     
-    const { vin, licensePlate } = data;
+    const { vin, licensePlate } = this.data;
 
     if (vin) {
       const existingVin = await this.vehicleRepository.findByVin(vin);
@@ -36,20 +37,24 @@ export class VehicleValidator {
     }
 
     if (licensePlate) {
-      const plate = new Plate(licensePlate);
-      const existingPlate = await this.vehicleRepository.findByLicensePlate(
-        plate.getValue()
-      );
-      if (existingPlate) errors.push("Placa já existe");
+      try{
+        const plate = new Plate(licensePlate);
+        const existingPlate = await this.vehicleRepository.findByLicensePlate(
+          plate.value
+        );
+        if (existingPlate) errors.push("Placa já existe");
+      } catch(e) {
+        errors.push(e.message);
+      } 
     }
 
     return errors;
   }
 
-  async validateUpdate(id, data) {
-    const errors = await this.validateBase(data);
+  async validateUpdate(id) {
+    const errors = await this.validateBase(this.data);
 
-    const { vin, licensePlate } = data;
+    const { vin, licensePlate } = this.data;
 
     if (vin) {
       const existingVin = await this.vehicleRepository.findByVin(vin);
@@ -61,7 +66,7 @@ export class VehicleValidator {
     if (licensePlate) {
       const plate = new Plate(licensePlate);
         const existingPlate = await this.vehicleRepository.findByLicensePlate(
-          plate.getValue()
+          plate.value
         );
       if (existingPlate && existingPlate.id !== id) {
         errors.push("Placa já existe em outro veículo");
