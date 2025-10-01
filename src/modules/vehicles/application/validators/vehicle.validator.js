@@ -1,9 +1,9 @@
-import prisma from "../../../../shared/infra/database/prisma.js";
 import { Plate } from "../../domain/value-objects/plate.vo.js";
 
 export class VehicleValidator {
-  constructor(data, vehicleRepository) {
+  constructor(data, vehicleRepository, clientRepository) {
     this.vehicleRepository = vehicleRepository;
+    this.clientRepository = clientRepository;
     this.data = data || {};
   }
 
@@ -19,7 +19,7 @@ export class VehicleValidator {
     if (!clientId) errors.push("ID do cliente é obrigatório");
     
     if (clientId) {
-      const clientExists = await prisma.client.findUnique({ where: { id: clientId } });
+      const clientExists = await this.clientRepository.findById(clientId);
       if (!clientExists) errors.push("Cliente não existente");
     }
 
@@ -72,7 +72,29 @@ export class VehicleValidator {
         errors.push("Placa já existe em outro veículo");
       }
     }
+    return errors;
+  }
 
+  async validateDelete(id) {
+    const errors = []
+    const clientExists = await this.clientRepository.findById(id);
+    if (!clientExists) errors.push("Cliente não encontrado");
+
+    const vehicle = await this.vehicleRepository.findById(id);
+    if (!vehicle) errors.push("Veículo não encontrado");
+    
+    if(clientExists && vehicle) {
+      const clientVehicles = await this.vehicleRepository.findByClientId(clientExists.id);
+      if (clientVehicles.length <= 0) {
+        errors.push("Cliente deve ter ao menos um veículo");
+      }
+
+      const vehicleFromClient = clientVehicles.find(vehicleClient => vehicleClient.id === vehicle.id);
+      if (!vehicleFromClient) {
+        errors.push("Veículo não pertence ao cliente");
+      }
+    }
+    
     return errors;
   }
 }
