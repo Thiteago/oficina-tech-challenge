@@ -51,33 +51,54 @@ export class VehicleValidator {
     return errors;
   }
 
-  async validateUpdate(id) {
-    const errors = await this.validateBase(this.data);
-
-    const { vin, licensePlate } = this.data;
-
+  async validateUpdate(idVehicle) {
+    const errors = [];
+    const { vin, licensePlate, clientId } = this.data;
+  
+    const vehicle = await this.vehicleRepository.findById(idVehicle);
+    if (!vehicle) {
+      errors.push("Veículo não encontrado");
+      return errors;
+    }
+  
+    if (clientId) {
+      const clientExists = await this.clientRepository.findById(clientId);
+      if (!clientExists) {
+        errors.push("Cliente não existente");
+      } else {
+        const clientVehicles = await this.vehicleRepository.findByClientId(clientId);
+        const vehicleFromClient = clientVehicles.find(vehicleClient => vehicleClient.id === vehicle.id);
+        if (!vehicleFromClient) {
+          errors.push("Veículo não pertence ao cliente informado");
+        }
+      }
+    }
+  
     if (vin) {
       const existingVin = await this.vehicleRepository.findByVin(vin);
-      if (existingVin && existingVin.id !== id) {
+      if (existingVin && existingVin.id !== idVehicle) {
         errors.push("VIN já existe em outro veículo");
       }
     }
-
+  
     if (licensePlate) {
-      const plate = new Plate(licensePlate);
-        const existingPlate = await this.vehicleRepository.findByLicensePlate(
-          plate.value
-        );
-      if (existingPlate && existingPlate.id !== id) {
-        errors.push("Placa já existe em outro veículo");
+      try {
+        const plate = new Plate(licensePlate);
+        const existingPlate = await this.vehicleRepository.findByLicensePlate(plate.value);
+        if (existingPlate && existingPlate.id !== idVehicle) {
+          errors.push("Placa já existe em outro veículo");
+        }
+      } catch (e) {
+        errors.push(e.message);
       }
     }
     return errors;
-  }
+  }  
 
   async validateDelete(idVehicle) {
     const errors = []
-    const { clientId } = this.data || {};
+    const { clientId } = this.data;
+
     const clientExists = await this.clientRepository.findById(clientId);
     if (!clientExists) errors.push("Cliente não encontrado");
 
