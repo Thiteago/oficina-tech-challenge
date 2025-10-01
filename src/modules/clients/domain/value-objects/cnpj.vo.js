@@ -6,8 +6,12 @@ export class CNPJ {
     this.value = CNPJ.clean(value);
   }
 
-  getValue() {
-    return this.value;
+  get value(){
+    return this._value;
+  }
+
+  set value(cleanedCnpj){
+    this._value = cleanedCnpj;
   }
 
   static clean(value) {
