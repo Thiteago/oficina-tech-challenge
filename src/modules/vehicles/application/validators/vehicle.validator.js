@@ -5,35 +5,35 @@ export class VehicleValidator {
     this.vehicleRepository = vehicleRepository;
     this.clientRepository = clientRepository;
     this.data = data || {};
+    this.errors = [];
   }
 
   async validateBase() {
-    const errors = [];
     const { make, model, year, vin, licensePlate, clientId } = this.data || {};
 
-    if (!make) errors.push("Marca é obrigatória");
-    if (!model) errors.push("Modelo é obrigatório");
-    if (!year || year < 1886) errors.push("Ano é inválido");
-    if (!vin) errors.push("VIN é obrigatório");
-    if (!licensePlate) errors.push("Placa é obrigatória");
-    if (!clientId) errors.push("ID do cliente é obrigatório");
+    if (!make) this.errors.push("Marca é obrigatória");
+    if (!model) this.errors.push("Modelo é obrigatório");
+    if (!year || year < 1886) this.errors.push("Ano é inválido");
+    if (!vin) this.errors.push("VIN é obrigatório");
+    if (!licensePlate) this.errors.push("Placa é obrigatória");
+    if (!clientId) this.errors.push("ID do cliente é obrigatório");
     
     if (clientId) {
       const clientExists = await this.clientRepository.findById(clientId);
-      if (!clientExists) errors.push("Cliente não existente");
+      if (!clientExists) this.errors.push("Cliente não existente");
     }
 
-    return errors;
+    return this.errors;
   }
 
   async validateCreate() {
-    const errors = await this.validateBase(this.data)
+    await this.validateBase(this.data)
     
     const { vin, licensePlate } = this.data;
 
     if (vin) {
       const existingVin = await this.vehicleRepository.findByVin(vin);
-      if (existingVin) errors.push("VIN já existe");
+      if (existingVin) this.errors.push("VIN já existe");
     }
 
     if (licensePlate) {
@@ -42,39 +42,38 @@ export class VehicleValidator {
         const existingPlate = await this.vehicleRepository.findByLicensePlate(
           plate.value
         );
-        if (existingPlate) errors.push("Placa já existe");
+        if (existingPlate) this.errors.push("Placa já existe");
       } catch(e) {
-        errors.push(e.message);
+        this.errors.push(e.message);
       } 
     }
 
-    return errors;
+    return this.errors;
   }
 
   async validateUpdate(idVehicle) {
-    const errors = [];
     const { vin, licensePlate, clientId } = this.data;
   
     const vehicle = await this.vehicleRepository.findById(idVehicle);
     if (!vehicle) {
-      errors.push("Veículo não encontrado");
-      return errors;
+      this.errors.push("Veículo não encontrado");
+      return this.errors;
     }
 
     if(!clientId || !vin || !licensePlate) {
-      errors.push("É obrigatório informar clientId, vin e licensePlate");
-      return errors;
+      this.errors.push("É obrigatório informar clientId, vin e licensePlate");
+      return this.errors;
     }
   
     if (clientId) {
       const clientExists = await this.clientRepository.findById(clientId);
       if (!clientExists) {
-        errors.push("Cliente não existente");
+        this.errors.push("Cliente não existente");
       } else {
         const clientVehicles = await this.vehicleRepository.findByClientId(clientId);
         const vehicleFromClient = clientVehicles.find(vehicleClient => vehicleClient.id === vehicle.id);
         if (!vehicleFromClient) {
-          errors.push("Veículo não pertence ao cliente informado");
+          this.errors.push("Veículo não pertence ao cliente informado");
         }
       }
     }
@@ -82,7 +81,7 @@ export class VehicleValidator {
     if (vin) {
       const existingVin = await this.vehicleRepository.findByVin(vin);
       if (existingVin && existingVin.id !== idVehicle) {
-        errors.push("VIN já existe em outro veículo");
+        this.errors.push("VIN já existe em outro veículo");
       }
     }
   
@@ -91,37 +90,36 @@ export class VehicleValidator {
         const plate = new Plate(licensePlate);
         const existingPlate = await this.vehicleRepository.findByLicensePlate(plate.value);
         if (existingPlate && existingPlate.id !== idVehicle) {
-          errors.push("Placa já existe em outro veículo");
+          this.errors.push("Placa já existe em outro veículo");
         }
       } catch (e) {
-        errors.push(e.message);
+        this.errors.push(e.message);
       }
     }
-    return errors;
+    return this.errors;
   }  
 
   async validateDelete(idVehicle) {
-    const errors = []
     const { clientId } = this.data;
 
     const clientExists = await this.clientRepository.findById(clientId);
-    if (!clientExists) errors.push("Cliente não encontrado");
+    if (!clientExists) this.errors.push("Cliente não encontrado");
 
     const vehicle = await this.vehicleRepository.findById(idVehicle);
-    if (!vehicle) errors.push("Veículo não encontrado");
+    if (!vehicle) this.errors.push("Veículo não encontrado");
     
     if(clientExists && vehicle) {
       const clientVehicles = await this.vehicleRepository.findByClientId(clientExists.id);
       if (clientVehicles.length <= 0) {
-        errors.push("Cliente deve ter ao menos um veículo");
+        this.errors.push("Cliente deve ter ao menos um veículo");
       }
 
       const vehicleFromClient = clientVehicles.find(vehicleClient => vehicleClient.id === vehicle.id);
       if (!vehicleFromClient) {
-        errors.push("Veículo não pertence ao cliente");
+        this.errors.push("Veículo não pertence ao cliente");
       }
     }
 
-    return errors;
+    return this.errors;
   }
 }
