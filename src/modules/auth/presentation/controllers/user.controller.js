@@ -7,29 +7,41 @@ class UserController {
 
   async currentUser(req, res) {
     const result = await this.userService.getCurrentUser(req);
-    if (result.status != 200) {
-      return res.status(result.status).json({ error: result.error });
-    }
+    
+    if (this._handleServiceErrors(result, res)) return;
+
     const user = result.data;
     res.json({ id: user.id, email: user.email, name: user.name, status: user.status });
   }
 
   async updateUser(req, res) {
     const result = await this.userService.updateUser(req);
-    if (result.status != 200) {
-      return res.status(result.status).json({ error: result.error });
-    }
-    const user = result.data;
+    
+    if (this._handleServiceErrors(result, res)) return;
 
+    const user = result.data;
     res.json({ id: user.id, email: user.email, name: user.name });
   }
 
   async deactivateUser(req, res) {
     const result = await this.userService.deactivateUser(req);
-    if (result.status != 200) {
-      return res.status(result.status).json({ error: result.error });
-    }
+    
+    if (this._handleServiceErrors(result, res)) return;
+    
     res.status(204).send();
+  }
+
+  _handleServiceErrors(result, res) {
+    if (Array.isArray(result) && result.length > 0) {
+      const { status, error } = result[0]; 
+      
+      const responseBody = result.length > 1 || Array.isArray(error)
+        ? { errors: result }
+        : { error: error };
+
+      return res.status(status).json(responseBody);
+    }
+    return false;
   }
 }
 

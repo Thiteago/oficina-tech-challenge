@@ -5,12 +5,12 @@ import { Name } from "../../domain/value-objects/name.vo.js";
 export class UserValidator {
   constructor(userRepository, data){
     this.userRepository = userRepository;
-    this.data = data;
+    this.data = data || {};
     this.errors = [];
   }
 
   async validateBase() {
-    const { email, name, password, role } = this.data || {};
+    const { email, name, password, role } = this.data;
 
     if (!email) this.errors.push("E-mail é obrigatório");
     if (!name) this.errors.push("Nome é obrigatório");
@@ -23,7 +23,7 @@ export class UserValidator {
   async validateCreate() {
     await this.validateBase();
 
-    const { email, role, name, password } = this.data || {};
+    const { email, role, name, password } = this.data;
 
     if (email) {
       try {
@@ -58,7 +58,7 @@ export class UserValidator {
 
   async validateUpdate(user) {
     try {
-      const { email, name, password, role } = this.data || {};
+      const { email, name, password, role } = this.data;
 
       if (email) {
         try {

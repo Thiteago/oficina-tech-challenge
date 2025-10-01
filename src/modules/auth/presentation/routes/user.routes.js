@@ -6,7 +6,7 @@ const router = express.Router();
 const userController = new UserController();
 
 router.get("/current_user", authMiddleware, (req, res) => userController.currentUser(req, res));
-router.put("/current_user", authMiddleware, (req, res) => userController.updateUser(req, res));
+router.patch("/current_user", authMiddleware, (req, res) => userController.updateUser(req, res));
 router.delete("/current_user", authMiddleware, (req, res) => userController.deactivateUser(req, res));
 
 export default router;

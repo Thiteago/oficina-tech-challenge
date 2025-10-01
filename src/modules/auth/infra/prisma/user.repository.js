@@ -1,5 +1,6 @@
 import prisma from "../../../../shared/infra/database/prisma.js";
 import bcrypt from "bcryptjs";
+import { verifyToken } from "../../../../shared/auth/jwt.service.js";
 import { User } from "../../domain/entities/user.entity.js";
 
 export class UserRepository {
@@ -35,6 +36,15 @@ export class UserRepository {
 
   async findByToken(token) {
     const storedToken = await prisma.refreshToken.findUnique({ where: { token }, include: { user: true } });
+    if(!storedToken){
+      try {
+        const decoded = verifyToken(token);
+        const user = await this.findById(decoded.id);
+        return user ? new User(user) : null;
+      } catch (error) {
+        return null;
+      }
+    }
     return storedToken ? new User(storedToken.user) : null;
   }
 
