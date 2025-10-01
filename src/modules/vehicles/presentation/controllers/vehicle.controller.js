@@ -1,0 +1,52 @@
+import { VehicleService } from "../../application/services/vehicle.service.js";
+
+export class VehicleController {
+  static async create(req, res) {
+    try {
+      const { errors, vehicle } = await VehicleService.create(req.body);
+      if (errors) return res.status(400).json({ error: errors });
+      return res.status(201).json(vehicle);
+    } catch (error) {
+      return res.status(500).json({ error: "Internal server error" });
+    }
+  }
+
+  static async get(req, res) {
+    try {
+      const { errors, vehicle } = await VehicleService.get(req.params.id);
+      if (errors) return res.status(404).json({ error: errors });
+      return res.json(vehicle);
+    } catch (error) {
+      return res.status(500).json({ error: "Internal server error" });
+    }
+  }
+
+  static async list(req, res) {
+    try {
+      const { vehicles } = await VehicleService.list();
+      return res.json(vehicles);
+    } catch (error) {
+      return res.status(500).json({ error: "Internal server error" });
+    }
+  }
+
+  static async update(req, res) {
+    try {
+      const { errors, vehicle } = await VehicleService.update(req.params.id, req.body);
+      if (errors) return res.status(400).json({ error: errors });
+      return res.json(vehicle);
+    } catch (error) {
+      return res.status(500).json({ error: "Internal server error" });
+    }
+  }
+
+  static async delete(req, res) {
+    try {
+      const {errors, success} = await VehicleService.delete(req.params.id, req.body);
+      if (errors) return res.status(400).json({ error: errors });
+      return res.status(204).json({ success });
+    } catch (error) {
+      return res.status(500).json({ error: "Internal server error" });
+    }
+  }
+}
