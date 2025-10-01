@@ -1,9 +1,7 @@
-import authService from "../../../application/auth.service.js";
+import authService from "../../application/auth.service.js";
 
 class AuthController {
   async login(req, res) {
-    const { email, password } = req.body || {};
-
     const result = await authService.authenticateUser(email, password);
 
     if (result.status != 201) {
