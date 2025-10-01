@@ -14,8 +14,35 @@ export class UserRepository {
     return new User(user);
   }
 
+  async update(user, data) {
+    if(!data) return user;
+
+    if (data.password) {
+      data.password = await bcrypt.hash(data.password, 10);
+    }
+    
+    const updatedUser = await prisma.user.update({
+      where: { id: user.id },
+      data,
+    });
+    return new User(updatedUser);
+  }
+
   async findById(id) {
     const user = await prisma.user.findUnique({ where: { id } });
     return user ? new User(user) : null;
+  }
+
+  async findByToken(token) {
+    const storedToken = await prisma.refreshToken.findUnique({ where: { token }, include: { user: true } });
+    return storedToken ? new User(storedToken.user) : null;
+  }
+
+  async findByEmailAndPassword(email, password) {
+    const user = await this.findByEmail(email);
+    if (user && await bcrypt.compare(password, user.password)) {
+      return user;
+    }
+    return null;
   }
 }

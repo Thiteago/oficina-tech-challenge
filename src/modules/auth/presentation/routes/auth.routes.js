@@ -1,5 +1,5 @@
 import express from "express";
-import AuthController from "../../../infra/http/controllers/auth.controller.js";
+import AuthController from "../controllers/auth.controller.js";
 import { authMiddleware } from "../../../../shared/infra/http/middlewares/auth.js";
 
 const router = express.Router();

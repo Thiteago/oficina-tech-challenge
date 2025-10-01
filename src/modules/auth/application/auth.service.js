@@ -1,5 +1,5 @@
 import { generateToken } from "../../../shared/auth/jwt.service.js";
-import { UserValidator } from "./validators/register-user.validator.js";
+import { UserValidator } from "./validators/user.validator.js";
 import { AuthValidator } from "./validators/auth.validator.js";
 import { UserRepository } from "../infra/prisma/user.repository.js";
 import { RefreshTokenRepository } from "../infra/prisma/refresh-token.repository.js";
@@ -8,14 +8,19 @@ const userRepository = new UserRepository();
 const refreshTokenRepository = new RefreshTokenRepository();
 
 class AuthService {
-  async authenticateUser(email, password) {
-    const authValidator = new AuthValidator(userRepository, { email, password });
+  async authenticateUser(dataForm) {
+    const authValidator = new AuthValidator(userRepository, dataForm);
     try {
       const errors = await authValidator.validate();
       if (errors.length > 0) {
         return { status: 400, error: errors };
       }
 
+      const user = await userRepository.findByEmailAndPassword(dataForm.email, dataForm.password);
+      if (!user) {
+        return { status: 401, error: "Invalid email or password" };
+      }
+      
       const { token, refreshToken } = await this.generateTokens(user);
       return { status: 201, data: { token, refreshToken, user } };
     } catch (error) {
@@ -24,11 +29,9 @@ class AuthService {
   }
 
   async registerUser(dataForm) {
-    console.log(dataForm)
     const userValidator = new UserValidator(userRepository, dataForm);
     try{
       const errors = await userValidator.validateCreate();
-      console.log(errors)
       if (errors.length > 0) {
         return { status: 400, error: errors };
       }
@@ -60,16 +63,6 @@ class AuthService {
       await prisma.refreshToken.delete({ where: { id: storedToken.id } });
 
       return { status: 201, data: { token, refreshToken } };
-    } catch (error) {
-      return { status: 500, error: "Internal server error" };
-    }
-  }
-
-  async getCurrentUser(userId){
-    try{
-      const user = await userRepository.findById(userId);
-      if (!user) return { status: 404, error: "User not found" };
-      return { status: 200, data: user };
     } catch (error) {
       return { status: 500, error: "Internal server error" };
     }
