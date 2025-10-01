@@ -42,8 +42,9 @@ export class VehicleController {
 
   static async delete(req, res) {
     try {
-      await VehicleService.delete(req.params.id);
-      return res.status(204).json();
+      const {errors, success} = await VehicleService.delete(req.params.id, req.body);
+      if (errors) return res.status(400).json({ error: errors });
+      return res.status(204).json({ success });
     } catch (error) {
       return res.status(500).json({ error: "Internal server error" });
     }
