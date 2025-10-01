@@ -1,4 +1,7 @@
 export class Plate {
+  static REGEX_ANTIGA = /^[A-Z]{3}[0-9]{4}$/;
+  static REGEX_MERCOSUL = /^[A-Z]{3}[0-9][A-Z][0-9]{2}$/;
+
   constructor(value) {
     const cleaned = Plate.clean(value);
 
@@ -8,8 +11,12 @@ export class Plate {
     this.value = cleaned;
   }
 
-  getValue() {
-    return this.value;
+  get value() {
+    return this._value;
+  }
+
+  set value(cleanedValue) {
+    this._value = cleanedValue;
   }
 
   static clean(plate) {
@@ -19,10 +26,6 @@ export class Plate {
 
   static isValid(plate) {
     if (!plate) return false;
-
-    const REGEX_ANTIGA = /^[A-Z]{3}[0-9]{4}$/;
-    const REGEX_MERCOSUL = /^[A-Z]{3}[0-9][A-Z][0-9]{2}$/;
-
-    return REGEX_ANTIGA.test(plate) || REGEX_MERCOSUL.test(plate);
+    return Plate.REGEX_ANTIGA.test(plate) || Plate.REGEX_MERCOSUL.test(plate);
   }
 }
