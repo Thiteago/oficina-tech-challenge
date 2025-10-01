@@ -6,9 +6,14 @@ export class CPF {
     this.value = CPF.clean(value);
   }
 
-  getValue() {
-    return this.value;
+  get value(){
+    return this._value;
   }
+
+  set value(cleanedCpf){
+    this._value = cleanedCpf;
+  }
+
   static clean(value) {
     return value.replace(/\D/g, '');
   }

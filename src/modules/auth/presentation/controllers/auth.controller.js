@@ -1,10 +1,8 @@
-import authService from "../../../application/auth.service.js";
+import authService from "../../application/auth.service.js";
 
 class AuthController {
   async login(req, res) {
-    const { email, password } = req.body || {};
-
-    const result = await authService.authenticateUser(email, password);
+    const result = await authService.authenticateUser(req.body);
 
     if (result.status != 201) {
       return res.status(result.status).json({ error: result.error });
@@ -58,16 +56,6 @@ class AuthController {
         refresh_token: result.data.refreshToken
       }
     );
-  }
-
-  async currentUser(req, res) {
-    const result = await authService.getCurrentUser(req.user.id);
-    if (result.status != 200) {
-      return res.status(result.status).json({ error: result.error });
-    }
-    const user = result.data;
-
-    res.json({ id: user.id, email: user.email, name: user.name });
   }
 }
 

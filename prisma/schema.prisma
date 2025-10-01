@@ -20,6 +20,11 @@ enum Role {
   MECHANIC
 }
 
+enum UserStatus {
+  ACTIVE
+  INACTIVE
+}
+
 enum transactionType {
   IN
   OUT
@@ -35,6 +40,7 @@ model User {
   mechanic  Mechanic?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+  status    UserStatus @default(ACTIVE)
   refreshTokens RefreshToken[]
 }
 

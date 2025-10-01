@@ -1,0 +1,18 @@
+FROM node:20-alpine
+
+WORKDIR /app
+
+COPY package*.json ./
+RUN npm install
+
+# nodemon pra reload automático
+RUN npm install -g nodemon
+
+# copia prisma e gera cliente
+COPY prisma ./prisma
+RUN npx prisma generate
+
+# monta código via volume (não precisa copiar aqui)
+EXPOSE 3000
+
+CMD ["npm", "run", "dev"]

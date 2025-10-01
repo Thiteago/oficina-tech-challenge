@@ -6,8 +6,12 @@ export class Email {
     this.value = Email.normalize(value);
   }
 
-  getValue() {
-    return this.value;
+  get value(){
+    return this._value;
+  }
+
+  set value(validEmail){
+    this._value = validEmail;
   }
 
   static normalize(value) {
