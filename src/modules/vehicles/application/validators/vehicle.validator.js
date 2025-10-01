@@ -60,6 +60,11 @@ export class VehicleValidator {
       errors.push("Veículo não encontrado");
       return errors;
     }
+
+    if(!clientId || !vin || !licensePlate) {
+      errors.push("É obrigatório informar clientId, vin e licensePlate");
+      return errors;
+    }
   
     if (clientId) {
       const clientExists = await this.clientRepository.findById(clientId);
