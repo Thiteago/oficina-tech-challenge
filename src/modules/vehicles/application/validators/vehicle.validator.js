@@ -75,12 +75,13 @@ export class VehicleValidator {
     return errors;
   }
 
-  async validateDelete(id) {
+  async validateDelete(idVehicle) {
     const errors = []
-    const clientExists = await this.clientRepository.findById(id);
+    const { clientId } = this.data || {};
+    const clientExists = await this.clientRepository.findById(clientId);
     if (!clientExists) errors.push("Cliente não encontrado");
 
-    const vehicle = await this.vehicleRepository.findById(id);
+    const vehicle = await this.vehicleRepository.findById(idVehicle);
     if (!vehicle) errors.push("Veículo não encontrado");
     
     if(clientExists && vehicle) {
@@ -94,7 +95,7 @@ export class VehicleValidator {
         errors.push("Veículo não pertence ao cliente");
       }
     }
-    
+
     return errors;
   }
 }
