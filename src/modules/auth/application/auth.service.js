@@ -1,4 +1,3 @@
-import { generateToken } from "../../../shared/auth/jwt.service.js";
 import { UserValidator } from "./validators/user.validator.js";
 import { AuthValidator } from "./validators/auth.validator.js";
 import { UserRepository } from "../infra/prisma/user.repository.js";
@@ -21,8 +20,10 @@ class AuthService {
         return { status: 401, error: "Invalid email or password" };
       }
       
-      const { token, refreshToken } = await this.generateTokens(user);
-      return { status: 201, data: { token, refreshToken, user } };
+      const tokenData = await refreshTokenRepository.getLastRefreshTokenByUserId(user.id);
+      const { token, refreshToken } = await refreshTokenRepository.regenerateRefreshToken(tokenData);
+      
+      return { status: 200, data: { token, refreshToken, user } };
     } catch (error) {
       return { status: 500, error: "Internal server error" };
     }
@@ -37,7 +38,8 @@ class AuthService {
       }
 
       const user = await userRepository.create(dataForm);
-      const { token, refreshToken } = await this.generateTokens(user);
+      const tokenData = await refreshTokenRepository.getLastRefreshTokenByUserId(user.id);
+      const { token, refreshToken } = await refreshTokenRepository.regenerateRefreshToken(tokenData);
 
       return { status: 201, data: { token, refreshToken, user } };
     } catch (error) {
@@ -48,37 +50,23 @@ class AuthService {
     }
   }
 
-  async refreshToken(oldRefreshToken) {
+  async refreshToken(dataForm) {
+    const authValidator = new AuthValidator(refreshTokenRepository, dataForm);
     try{
-      if (!oldRefreshToken) {
-        return { status: 400, error: "Refresh token é obrigatório" };
+      const errors = await authValidator.validateRefreshToken();
+      if (errors.length > 0) {
+        return { status: 400, error: errors };
       }
 
-      const storedToken = await refreshTokenRepository.findByToken(oldRefreshToken);
-      if (!storedToken || new Date() > storedToken.expiresAt) {
-        return { status: 401, error: "Refresh token inválido ou expirado" };
-      }
-
-      const { token, refreshToken } = await this.generateTokens(storedToken.user);
-      await prisma.refreshToken.delete({ where: { id: storedToken.id } });
-
+      const { refresh_token } = dataForm;
+      const storedToken = await refreshTokenRepository.findByToken(refresh_token);
+      
+      const { token, refreshToken } = await refreshTokenRepository.regenerateRefreshToken(storedToken);
+      
       return { status: 201, data: { token, refreshToken } };
     } catch (error) {
       return { status: 500, error: "Internal server error" };
     }
-  }
-
-  async generateTokens(user) {
-    const token = generateToken({ id: user.id, email: user.email, name: user.name, type: "access" });
-    const refreshToken = generateToken({ id: user.id, email: user.email, name: user.name, type: "refresh" }, "15d");
-
-    await refreshTokenRepository.create({
-      token: refreshToken,
-      userId: user.id,
-      expiresAt: new Date(Date.now() + 15 * 24 * 60 * 60 * 1000)
-    });
-
-    return { token, refreshToken };
   }
 }
 

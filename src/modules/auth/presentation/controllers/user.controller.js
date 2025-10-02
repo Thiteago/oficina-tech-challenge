@@ -14,17 +14,26 @@ class UserController {
     res.json({ id: user.id, email: user.email, name: user.name, status: user.status });
   }
 
-  async updateUser(req, res) {
-    const result = await this.userService.updateUser(req);
+  async getUser(req, res) {
+    const result = await this.userService.getUserById(req);
     
     if (this._handleServiceErrors(result, res)) return;
 
     const user = result.data;
-    res.json({ id: user.id, email: user.email, name: user.name });
+    res.json({ id: user.id, email: user.email, name: user.name, status: user.status, role: user.role });
+  } 
+
+  async updateUser(req, res) {
+    const result = await this.userService.updateUser(req.body, req.params.id);
+    
+    if (this._handleServiceErrors(result, res)) return;
+
+    const user = result.data;
+    res.json( { id: user.id, email: user.email, name: user.name, status: user.status, role: user.role } );
   }
 
   async deactivateUser(req, res) {
-    const result = await this.userService.deactivateUser(req);
+    const result = await this.userService.deactivateUser(req.params.id);
     
     if (this._handleServiceErrors(result, res)) return;
     

@@ -20,6 +20,22 @@ export class UserValidator {
     return this.errors;
   }
 
+  async validateGet(){
+    const { id } = this.data;
+    if (!id) {
+      this.errors.push("ID é obrigatório");
+      return this.errors;
+    }
+
+    const user = await this.userRepository.findById(id);
+    if (!user) {
+      this.errors.push("Usuário não encontrado");
+      return this.errors;
+    }
+
+    return this.errors;
+  }
+
   async validateCreate() {
     await this.validateBase();
 
@@ -27,8 +43,8 @@ export class UserValidator {
 
     if (email) {
       try {
-        const email = new Email(email);
-        const existingUser = await this.userRepository.findByEmail(email.value);
+        const emailInstance = new Email(email);
+        const existingUser = await this.userRepository.findByEmail(emailInstance.value);
         if (existingUser) this.errors.push("E-mail já está em uso");
       } catch (err) {
         this.errors.push(err.message);
@@ -37,7 +53,7 @@ export class UserValidator {
 
     if (role) {
       try {
-        const role = new Role(role);
+        new Role(role);
       } catch (err) {
         this.errors.push(err.message);
       }
@@ -45,7 +61,7 @@ export class UserValidator {
 
     if (name) {
       try {
-        const name = new Name(name);
+        new Name(name);
       } catch (err) {
         this.errors.push(err.message);
       }
@@ -54,11 +70,19 @@ export class UserValidator {
     if (password && (password.length < 6 || password.length > 50)) {
       this.errors.push("Senha deve ter entre 6 e 50 caracteres");
     }
+
+    return this.errors;
   }
 
-  async validateUpdate(user) {
+  async validateUpdate(userId) {
     try {
       const { email, name, password, role } = this.data;
+      
+      const user = await this.userRepository.findById(userId);
+      if (!user) {
+        this.errors.push("Usuário não encontrado");
+        return this.errors;
+      }
 
       if (email) {
         try {

@@ -23,25 +23,39 @@ export class UserService {
     }
   }
 
-  async updateUser(request){
-    const dataForm = request.body;
-    const userValidator = new UserValidator(this.userRepository, dataForm);
+  async getUserById(request){
+    const validator = new UserValidator(this.userRepository, { id: request.params.id });
     try{
-      const result = await this.getUserFromToken(request);
-      if (result.status != 200) {
-        this.errors.push({ status: result.status, error: result.error });
-        return this.errors;
-      }
-
-      const user = result.data;
-      const errors = await userValidator.validateUpdate(user);
-
+      const errors = await validator.validateGet();
       if (errors.length > 0) {
         this.errors.push({ status: 400, error: errors });
         return this.errors;
       }
 
-      const updatedUser = await this.userRepository.update(user, dataForm);
+      const { id } = request.params;
+      const user = await this.userRepository.findById(id);
+      if (!user) {
+        this.errors.push({ status: 404, error: "User not found" });
+        return this.errors;
+      }
+      
+      return { status: 200, data: user };
+    }catch (error) {
+      this.errors.push({ status: 500, error: "Internal server error" })
+      return this.errors;
+    }
+  }
+
+  async updateUser(dataForm, userId){
+    const userValidator = new UserValidator(this.userRepository, dataForm);
+    try{
+      const errors = await userValidator.validateUpdate(userId);
+      if (errors.length > 0) {
+        this.errors.push({ status: 400, error: errors });
+        return this.errors;
+      }
+
+      const updatedUser = await this.userRepository.update(userId, dataForm);
       return { status: 200, data: updatedUser };
     }catch (error) {
       this.errors.push({ status: 500, error: "Internal server error" });
@@ -49,16 +63,16 @@ export class UserService {
     }
   }
 
-  async deactivateUser(request){
+  async deactivateUser(userId){
+    const userValidator = new UserValidator(this.userRepository, { id: userId });
     try{
-      const result = await this.getUserFromToken(request);
-      if (result.status != 200) {
-        this.errors.push({ status: result.status, error: result.error });
+      const errors = await userValidator.validateGet();
+      if (errors.length > 0) {
+        this.errors.push({ status: 400, error: errors });
         return this.errors;
       }
 
-      const user = result.data;
-      await this.userRepository.update(user, { status: "INACTIVE" });
+      await this.userRepository.update(userId, { status: "INACTIVE" });
       return { status: 204 };
     }catch (error) {
       this.errors.push({ status: 500, error: "Internal server error" });
