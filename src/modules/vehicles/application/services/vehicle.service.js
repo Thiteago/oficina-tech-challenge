@@ -48,7 +48,7 @@ export class VehicleService {
     if (errors.length > 0) {
       return { errors };
     }
-    await vehicleRepository.delete(id);
+    await vehicleRepository.softDelete(id);
     return { success: true };
   }
 }

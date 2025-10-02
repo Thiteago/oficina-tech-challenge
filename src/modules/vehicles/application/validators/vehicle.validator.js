@@ -29,7 +29,12 @@ export class VehicleValidator {
   async validateCreate() {
     await this.validateBase(this.data)
     
-    const { vin, licensePlate } = this.data;
+    const { vin, licensePlate, clientId } = this.data;
+
+    if(!clientId || !vin || !licensePlate) {
+      this.errors.push("É obrigatório informar clientId, vin e licensePlate");
+      return this.errors;
+    }
 
     if (vin) {
       const existingVin = await this.vehicleRepository.findByVin(vin);
@@ -46,6 +51,11 @@ export class VehicleValidator {
       } catch(e) {
         this.errors.push(e.message);
       } 
+    }
+
+    if (clientId) {
+      const clientExists = await this.clientRepository.findById(clientId);
+      if (!clientExists) this.errors.push("Cliente não existente")
     }
 
     return this.errors;
@@ -100,26 +110,8 @@ export class VehicleValidator {
   }  
 
   async validateDelete(idVehicle) {
-    const { clientId } = this.data;
-
-    const clientExists = await this.clientRepository.findById(clientId);
-    if (!clientExists) this.errors.push("Cliente não encontrado");
-
     const vehicle = await this.vehicleRepository.findById(idVehicle);
     if (!vehicle) this.errors.push("Veículo não encontrado");
-    
-    if(clientExists && vehicle) {
-      const clientVehicles = await this.vehicleRepository.findByClientId(clientExists.id);
-      if (clientVehicles.length <= 0) {
-        this.errors.push("Cliente deve ter ao menos um veículo");
-      }
-
-      const vehicleFromClient = clientVehicles.find(vehicleClient => vehicleClient.id === vehicle.id);
-      if (!vehicleFromClient) {
-        this.errors.push("Veículo não pertence ao cliente");
-      }
-    }
-
     return this.errors;
   }
 }

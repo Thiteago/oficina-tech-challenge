@@ -25,8 +25,11 @@ export class VehicleRepository {
     return new Vehicle(vehicle);
   }
 
-  async delete(id) {
-    return await prisma.vehicle.delete({ where: { id } });
+  async softDelete(id) {
+    return await prisma.vehicle.update({
+      where: { id },
+      data: { deletedAt: new Date() },
+    });
   }
 
   async findByVin(vin) {
