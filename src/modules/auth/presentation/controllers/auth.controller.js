@@ -4,7 +4,7 @@ class AuthController {
   async login(req, res) {
     const result = await authService.authenticateUser(req.body);
 
-    if (result.status != 201) {
+    if (result.status != 200) {
       return res.status(result.status).json({ error: result.error });
     }
 
@@ -43,14 +43,12 @@ class AuthController {
   }
 
   async refresh(req, res) {
-    const { refresh_token } = req.body || {};
-
-    const result = await authService.refreshToken(refresh_token);
+    const result = await authService.refreshToken(req.body);
     if (result.status != 201) {
       return res.status(result.status).json({ error: result.error });
     }
 
-    res.json(
+    res.status(201).json(
       { 
         access_token: result.data.token,
         refresh_token: result.data.refreshToken

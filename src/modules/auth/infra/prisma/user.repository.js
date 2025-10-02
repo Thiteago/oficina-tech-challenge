@@ -15,7 +15,8 @@ export class UserRepository {
     return new User(user);
   }
 
-  async update(user, data) {
+  async update(userId, data) {
+    const user = await this.findById(userId);
     if(!data) return user;
 
     if (data.password) {
