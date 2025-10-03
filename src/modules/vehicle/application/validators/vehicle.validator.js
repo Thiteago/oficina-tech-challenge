@@ -109,6 +109,18 @@ export class VehicleValidator {
     return this.errors;
   }  
 
+  async validateRestore(idVehicle) {
+    const vehicle = await this.vehicleRepository.findByIdIncludeDeleted(idVehicle);
+    if (!vehicle) {
+      this.errors.push("Veículo não encontrado");
+      return this.errors;
+    }
+    if (!vehicle.deletedAt) {
+      this.errors.push("Veículo não está deletado");
+    }
+    return this.errors;
+  }
+
   async validateDelete(idVehicle) {
     const vehicle = await this.vehicleRepository.findById(idVehicle);
     if (!vehicle) this.errors.push("Veículo não encontrado");

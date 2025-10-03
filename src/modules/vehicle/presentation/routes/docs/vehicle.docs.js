@@ -61,3 +61,101 @@
  *       500:
  *         description: Internal server error.
 */
+
+/**
+ * @swagger
+ * /vehicles/{id}:
+ *   patch:
+ *     summary: Update vehicle by ID
+ *     tags: [Vehicles]
+ *     security:
+ *      - bearerAuth: []
+ *     parameters:
+ *      - in: path
+ *        name: id
+ *        required: true
+ *        schema:
+ *          type: string
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               make:
+ *                 type: string
+ *               model:
+ *                 type: string
+ *               year:
+ *                 type: integer
+ *               vin:
+ *                 type: string
+ *               licensePlate:
+ *                 type: string
+ *               clientId:
+ *                 type: string
+ *     responses:
+ *       200:
+ *         description: Vehicle updated successfully.
+ *       400:
+ *         description: Invalid data - Bad Request.
+ *       401:
+ *         description: Token missing or invalid - Unauthorized.
+ *       404:
+ *         description: Vehicle not found.
+ *       500:
+ *         description: Internal server error.
+ */
+
+/**
+ * @swagger
+ * /vehicles/{id}:
+ *   delete:
+ *     summary: Soft delete vehicle by ID
+ *     tags: [Vehicles]
+ *     security:
+ *      - bearerAuth: []
+ *     parameters:
+ *      - in: path
+ *        name: id
+ *        required: true
+ *        schema:
+ *          type: string
+ *     responses:
+ *       204:
+ *         description: Vehicle deleted successfully (soft delete).
+ *       401:
+ *         description: Token missing or invalid - Unauthorized.
+ *       404:
+ *         description: Vehicle not found.
+ *       500:
+ *         description: Internal server error.
+ */
+
+/**
+ * @swagger
+ * /vehicles/{id}/restore:
+ *   patch:
+ *     summary: Restore a soft-deleted vehicle by ID
+ *     tags: [Vehicles]
+ *     security:
+ *      - bearerAuth: []
+ *     parameters:
+ *      - in: path
+ *        name: id
+ *        required: true
+ *        schema:
+ *          type: string
+ *     responses:
+ *       200:
+ *         description: Vehicle restored successfully.
+ *       400:
+ *         description: Vehicle is already active.
+ *       401:
+ *         description: Token missing or invalid - Unauthorized.
+ *       404:
+ *         description: Vehicle not found.
+ *       500:
+ *         description: Internal server error.
+ */

@@ -42,8 +42,18 @@ export class VehicleService {
     return { vehicle };
   }
 
-  static async delete(id, data) {
-    const validator = new VehicleValidator(data, vehicleRepository, clientRepository);
+  static async restore(id) {
+    const validator = new VehicleValidator(vehicleRepository, clientRepository);
+    const errors = await validator.validateRestore(id);
+
+    if (errors.length > 0) return { errors };
+
+    const vehicle = await vehicleRepository.restore(id);
+    return { vehicle };
+  }
+
+  static async delete(id) {
+    const validator = new VehicleValidator(vehicleRepository, clientRepository);
     const errors = await validator.validateDelete(id);
     if (errors.length > 0) {
       return { errors };

@@ -32,6 +32,19 @@ export class VehicleRepository {
     });
   }
 
+  async findByIdIncludeDeleted(id) {
+    return prisma.vehicle.findUnique({
+      where: { id }
+    });
+  }
+
+  async restore(id) {
+    return prisma.vehicle.update({
+      where: { id },
+      data: { deletedAt: null }
+    });
+  }
+
   async findByVin(vin) {
     const vehicle = await prisma.vehicle.findUnique({ where: { vin } });
     return vehicle ? new Vehicle(vehicle) : null;
