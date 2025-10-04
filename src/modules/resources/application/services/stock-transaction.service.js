@@ -79,6 +79,6 @@ export class StockTransactionService {
       }
     }
 
-    return { success: true };
+    return;
   }
 }

@@ -47,6 +47,7 @@ export class ResourceValidator {
 
   async validateUpdate(id) {
     await this.validateBase(false);
+    const { name } = this.data || {};
     if (!id) this.errors.push("ID é obrigatório");
     if (!this.data || Object.keys(this.data).length === 0) {
       this.errors.push("Nenhum dado fornecido para atualização");
@@ -55,6 +56,11 @@ export class ResourceValidator {
     if(id){
       const resourceExists = await this.resourceRepository.findById(id);
       if (!resourceExists) this.errors.push("Recurso não existente");
+    }
+
+    if (name) {
+      const existingName = await this.resourceRepository.findByName(name);
+      if (existingName && existingName.id !== id) this.errors.push("Nome já existe");
     }
 
     return this.errors;

@@ -31,9 +31,9 @@ export class StockTransactionController {
 
   static async delete(req, res) {
     try {
-      const {errors, success} = await StockTransactionService.delete(req.params.id);
+      const {errors} = await StockTransactionService.delete(req.params.id);
       if (errors) return res.status(400).json({ error: errors });
-      return res.status(204).json({ success });
+      return res.sendStatus(204);
     } catch (error) {
       return res.status(500).json({ error: "Internal server error" });
     }

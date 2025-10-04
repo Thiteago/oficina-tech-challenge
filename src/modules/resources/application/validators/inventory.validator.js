@@ -14,9 +14,7 @@ export class InventoryValidator {
   async validateList() {
     const errors = [];
     const inventories = await this.inventoryRepository.findAll();
-    if (!inventories || inventories.length === 0) {
-      errors.push("Nenhum inventário encontrado");
-    }
+    if (inventories == null) errors.push("Erro ao recuperar inventários");
     return errors;
   }
 }
