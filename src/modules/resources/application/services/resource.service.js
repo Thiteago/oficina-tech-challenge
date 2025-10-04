@@ -22,7 +22,7 @@ export class ResourceService {
   }
 
   static async get(id){
-    const validator = new ResourceValidator(resourceRepository);
+    const validator = new ResourceValidator({}, resourceRepository);
     const errors = await validator.validateGet(id);
 
     if (errors.length > 0) {

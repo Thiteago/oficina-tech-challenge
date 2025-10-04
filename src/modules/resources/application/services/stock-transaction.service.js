@@ -40,7 +40,7 @@ export class StockTransactionService {
   }
 
   static async get(id){
-    const validator = new StockTransactionValidator(stockTransactionRepository, inventoryRepository, resourceRepository);
+    const validator = new StockTransactionValidator({}, stockTransactionRepository, inventoryRepository, resourceRepository);
     const errors = await validator.validateGet(id);
 
     if (errors.length > 0) {

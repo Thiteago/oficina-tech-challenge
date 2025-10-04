@@ -53,8 +53,8 @@ export class ResourceController {
   static async restore(req, res) {
     try {
       const {errors, resource } = await ResourceService.restore(req.params.id);
-      if (errors) return res.status(400).json({ error: errors })
-      res.status(200).json(resource);
+      if (errors) return res.status(400).json({ error: errors });
+      return res.status(200).json(resource);
     } catch (error) {
       return res.status(500).json({ error: "Internal server error" });
     }

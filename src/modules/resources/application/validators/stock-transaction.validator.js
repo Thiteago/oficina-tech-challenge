@@ -40,8 +40,7 @@ export class StockTransactionValidator {
         const inventory = await this.inventoryRepository.findByResourceId(item.resourceId);
         const currentQuantity = inventory ? inventory.quantity : 0;
         if (item.quantity > currentQuantity) {
-          errors.push(`Quantidade insuficiente em estoque para o recurso com id ${item.resourceId} /
-                       Nome: ${resource.name} - Disponível: ${currentQuantity}, Requerido: ${item.quantity}`);
+          errors.push(`Quantidade insuficiente em estoque para o recurso com id ${item.resourceId} / Nome: ${resource.name} - Disponível: ${currentQuantity}, Requerido: ${item.quantity}`);
         }
       }
     }
