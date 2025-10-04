@@ -13,13 +13,13 @@ export class VehicleRepository {
   }
 
   async findAll() {
-    const vehicles = await prisma.vehicle.findMany();
+  const vehicles = await prisma.vehicle.findMany({where: { deletedAt: null }});
     return vehicles.map(vehicle => new Vehicle(vehicle)) || [];
   }
 
   async update(id, data) {
     const vehicle = await prisma.vehicle.update({
-      where: { id },
+      where: { id, deletedAt: null },
       data,
     });
     return new Vehicle(vehicle);
