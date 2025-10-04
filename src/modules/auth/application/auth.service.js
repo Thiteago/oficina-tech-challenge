@@ -21,7 +21,7 @@ class AuthService {
       }
       
       const tokenData = await refreshTokenRepository.getLastRefreshTokenByUserId(user.id);
-      const { token, refreshToken } = await refreshTokenRepository.regenerateRefreshToken(tokenData);
+      const { token, refreshToken } = await refreshTokenRepository.regenerateRefreshToken(tokenData || { user });
       
       return { status: 200, data: { token, refreshToken, user } };
     } catch (error) {
@@ -38,8 +38,7 @@ class AuthService {
       }
 
       const user = await userRepository.create(dataForm);
-      const tokenData = await refreshTokenRepository.getLastRefreshTokenByUserId(user.id);
-      const { token, refreshToken } = await refreshTokenRepository.regenerateRefreshToken(tokenData);
+      const { token, refreshToken } = await refreshTokenRepository.regenerateRefreshToken({ user });
 
       return { status: 201, data: { token, refreshToken, user } };
     } catch (error) {
