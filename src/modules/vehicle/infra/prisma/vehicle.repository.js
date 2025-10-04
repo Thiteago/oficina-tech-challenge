@@ -13,20 +13,36 @@ export class VehicleRepository {
   }
 
   async findAll() {
-    const vehicles = await prisma.vehicle.findMany();
+  const vehicles = await prisma.vehicle.findMany({where: { deletedAt: null }});
     return vehicles.map(vehicle => new Vehicle(vehicle)) || [];
   }
 
   async update(id, data) {
     const vehicle = await prisma.vehicle.update({
-      where: { id },
+      where: { id, deletedAt: null },
       data,
     });
     return new Vehicle(vehicle);
   }
 
-  async delete(id) {
-    return await prisma.vehicle.delete({ where: { id } });
+  async softDelete(id) {
+    return await prisma.vehicle.update({
+      where: { id },
+      data: { deletedAt: new Date() },
+    });
+  }
+
+  async findByIdIncludeDeleted(id) {
+    return prisma.vehicle.findUnique({
+      where: { id }
+    });
+  }
+
+  async restore(id) {
+    return prisma.vehicle.update({
+      where: { id },
+      data: { deletedAt: null }
+    });
   }
 
   async findByVin(vin) {
