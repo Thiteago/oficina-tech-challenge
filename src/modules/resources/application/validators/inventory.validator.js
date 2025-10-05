@@ -1,20 +1,19 @@
 export class InventoryValidator {
   constructor(inventoryRepository) {
     this.inventoryRepository = inventoryRepository;
+    this.errors = [];
   }
 
   async validateGet(id) {
-    const errors = [];
     if (!id) {
-      errors.push("ID é obrigatório");
+      this.errors.push("ID é obrigatório");
     }
-    return errors;
+    return this.errors;
   }
 
   async validateList() {
-    const errors = [];
     const inventories = await this.inventoryRepository.findAll();
-    if (inventories == null) errors.push("Erro ao recuperar inventários");
-    return errors;
+    if (inventories == null) this.errors.push("Erro ao recuperar inventários");
+    return this.errors;
   }
 }
