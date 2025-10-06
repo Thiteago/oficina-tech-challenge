@@ -1,6 +1,9 @@
 import { verifyToken } from "../../../auth/jwt.service.js";
+import { UserRepository } from "../../../../modules/auth/infra/prisma/user.repository.js";
 
-export function authMiddleware(req, res, next) {
+const userRepository = new UserRepository()
+
+export async function authMiddleware(req, res, next) {
   const authHeader = req.headers.authorization;
   if (!authHeader || !authHeader.startsWith("Bearer ")) {
     return res.status(401).json({ error: "Token missing or invalid" });
@@ -10,7 +13,11 @@ export function authMiddleware(req, res, next) {
 
   try {
     const decoded = verifyToken(token);
-    req.user = decoded;
+    const user = await userRepository.findById(decoded.id);
+    if (!user) {
+      return res.status(401).json({ error: "Invalid user" });
+    }
+    req.user = user;
     next();
   } catch (err) {
     return res.status(401).json({ error: "Invalid token" });
