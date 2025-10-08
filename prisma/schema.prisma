@@ -64,6 +64,7 @@ model Client {
   user      User     @relation(fields: [userId], references: [id])
   userId    String   @unique
   updatedAt DateTime @updatedAt
+  deletedAt DateTime?
   vehicles  Vehicle[]
   proposals Proposal[]
 }
