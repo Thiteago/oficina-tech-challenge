@@ -2,12 +2,17 @@ export class Client {
   constructor({
     id,
     phone,
+    address,
     addressId,
     document,
     documentType = "CPF",
     userId,
     createdAt = new Date(),
     updatedAt = new Date(),
+    deletedAt = null,
+    user,
+    vehicles = [],
+    proposals = [],
   }) {
     this.id = id;
     this.phone = phone;
@@ -17,10 +22,11 @@ export class Client {
     this.userId = userId;
     this.createdAt = createdAt;
     this.updatedAt = updatedAt;
+    this.deletedAt = deletedAt;
 
     // Relacionamentos
-    this.address = null;
-    this.user = null;
+    this.user = user;
+    this.address = address;
     this.vehicles = [];
     this.proposals = [];
   }

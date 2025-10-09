@@ -2,103 +2,82 @@ import { UserRepository } from "../../../auth/infra/prisma/user.repository.js";
 import { ClientRepository } from "../../infra/prisma/client.repository.js";
 import { ClientValidator } from "../validators/client.validator.js";
 
-export class UserService {
-  constructor(){
-    this.clientRepository = new ClientRepository();
-    this.userRepository = new UserRepository();
-    this.errors = [];
-  }
+const clientRepository = new ClientRepository();
+const userRepository = new UserRepository();
 
-  async get(clientId){
-    const validator = new ClientValidator({} ,this.clientRepository);
+export class ClientService{
+  static async get(clientId){
+    const validator = new ClientValidator({}, clientRepository);
     try{
       const errors = await validator.validateGet(clientId);
-      if (errors.length > 0) {
-        this.errors.push({ errors });
-        return this.errors;
-      }
-      const client = await this.clientRepository.findById(clientId);
-      
+      if (errors.length > 0) return { errors };
+
+      const client = await clientRepository.findById(clientId);
       return { client };
     }catch (error) {
-      this.errors.push({ error: "Internal server error" })
-      return this.errors;
+      return { errors: [{ error: "Internal server error" }] };
     }
   }
 
   static async list() {
-    const clients = await this.clientRepository.findAll();
+    const clients = await clientRepository.findAll();
     return { clients };
   }
 
-  async create(dataForm){
-    const clientValidator = new ClientValidator(this.userRepository, this.clientRepository, dataForm);
+  static async create(dataForm){
+    const clientValidator = new ClientValidator(userRepository, clientRepository, dataForm);
     try{
       const errors = await clientValidator.validateCreate();
-      if (errors.length > 0) {
-        this.errors.push({ errors });
-        return this.errors;
-      }
+      if (errors.length > 0) return { errors };
 
-      const newClient = await this.clientRepository.create(dataForm);
-      return { newClient };
+      const newClient = await clientRepository.create(dataForm);
+      return { client: newClient };
     }catch (error) {
-      this.errors.push({ error: "Internal server error" });
-      return this.errors;
+      return { errors: [{ error: "Internal server error" }] };
     }
   }
 
-  async update(clientId, dataForm){
-    const clientValidator = new ClientValidator(this.userRepository, this.clientRepository, dataForm);
+  static async update(clientId, dataForm){
+    const clientValidator = new ClientValidator(userRepository, clientRepository, dataForm);
     try{
       const errors = await clientValidator.validateUptade(clientId);
-      if (errors.length > 0) {
-        this.errors.push({ errors });
-        return this.errors;
-      }
+      if (errors.length > 0) return { errors };
 
-      const updatedClient = await this.clientRepository.update(clientId, dataForm);
-      return { updatedClient };
+      const updatedClient = await clientRepository.update(clientId, dataForm);
+      return { client: updatedClient };
     }catch (error) {
-      this.errors.push({ error: "Internal server error" });
-      return this.errors;
+      return { errors: [{ error: "Internal server error" }] };
     }
   }
 
-  async restore(clientID){
-    const clientValidator = new ClientValidator({}, this.clientRepository);
+  static async restore(clientID){
+    const clientValidator = new ClientValidator({}, clientRepository);
     try{
       const errors = await clientValidator.validateRestore(clientID);
-      if (errors.length > 0) {
-        this.errors.push({ errors });
-        return this.errors;
-      }
+      if (errors.length > 0) return { errors };
+      const client = await clientRepository.findById(clientID);
 
-      const client = await this.clientRepository.restore(clientID);
-      await this.userRepository.restore(clientID.userId);
+      const clientRestored = await clientRepository.restore(clientID);
+      await userRepository.restore(client.userId);
       
-      return {client};
+      return { client: clientRestored };
     }catch (error) {
-      this.errors.push({ error: "Internal server error" });
-      return this.errors;
+      console.log(error)
+      return { errors: [{ error: "Internal server error" }] };
     }
   }
 
-  async delete(clientID){
-    const clientValidator = new ClientValidator({}, this.clientRepository);
+  static async delete(clientID){
+    const clientValidator = new ClientValidator({}, clientRepository);
     try{
       const errors = await clientValidator.validateDelete(clientID);
-      if (errors.length > 0) {
-        this.errors.push({ errors });
-        return this.errors;
-      }
-
-      await this.clientRepository.softDelete(clientID);
-      await this.userRepository.softDelete(clientID.userId);
+      if (errors.length > 0) return { errors };
+      const client = await clientRepository.findById(clientID);
+      await clientRepository.softDelete(clientID);
+      await userRepository.softDelete(client.userId);
       return {};
     }catch (error) {
-      this.errors.push({ error: "Internal server error" });
-      return this.errors;
+      return { errors: [{ error: "Internal server error" }] };
     }
   }
 }

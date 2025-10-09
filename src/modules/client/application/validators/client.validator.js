@@ -1,7 +1,7 @@
 import { CPF } from '../../domain/value-objects/cpf.vo.js';
 import { CNPJ } from '../../domain/value-objects/cnpj.vo.js';
 
-export class ClientValidor{
+export class ClientValidator{
   constructor(userRepository, clientRepository, data){
     this.userRepository = userRepository;
     this.clientRepository = clientRepository;
