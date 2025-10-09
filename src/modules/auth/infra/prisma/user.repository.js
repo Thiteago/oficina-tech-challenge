@@ -56,4 +56,11 @@ export class UserRepository {
     }
     return null;
   }
+
+  async softDelete(id) {
+    return await prisma.user.update({
+      where: { id },
+      data: { status: 'INACTIVE' },
+    });
+  }
 }

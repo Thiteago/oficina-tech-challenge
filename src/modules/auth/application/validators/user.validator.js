@@ -9,13 +9,13 @@ export class UserValidator {
     this.errors = [];
   }
 
-  async validateBase() {
+  async validateBase(ignoreFields = []) {
     const { email, name, password, role } = this.data;
 
-    if (!email) this.errors.push("E-mail é obrigatório");
-    if (!name) this.errors.push("Nome é obrigatório");
+    if (!email && !ignoreFields.includes("email")) this.errors.push("E-mail é obrigatório");
+    if (!name && !ignoreFields.includes("name")) this.errors.push("Nome é obrigatório");
     if (!password) this.errors.push("Senha é obrigatório");
-    if (!role) this.errors.push("Role é obrigatório");
+    if (!role && !ignoreFields.includes("role")) this.errors.push("Role é obrigatório");
 
     return this.errors;
   }
@@ -36,12 +36,12 @@ export class UserValidator {
     return this.errors;
   }
 
-  async validateCreate() {
-    await this.validateBase();
+  async validateCreate(ignoreFields = []) {
+    await this.validateBase(ignoreFields);
 
     const { email, role, name, password } = this.data;
 
-    if (email) {
+    if (email && !ignoreFields.includes("email")) {
       try {
         const emailInstance = new Email(email);
         const existingUser = await this.userRepository.findByEmail(emailInstance.value);
@@ -51,7 +51,7 @@ export class UserValidator {
       }
     }
 
-    if (role) {
+    if (role && !ignoreFields.includes("role")) {
       try {
         new Role(role);
       } catch (err) {
@@ -59,7 +59,7 @@ export class UserValidator {
       }
     }
 
-    if (name) {
+    if (name && !ignoreFields.includes("name")) {
       try {
         new Name(name);
       } catch (err) {

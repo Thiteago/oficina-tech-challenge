@@ -74,7 +74,8 @@ model Mechanic {
   userId    String   @unique
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
-  // ... outros campos
+  deletedAt DateTime?
+  serviceOrders Service_Order[]
 }
 
 model Address {
@@ -113,6 +114,8 @@ model Service_Order {
   proposal    Proposal @relation(fields: [proposalId], references: [id])
   proposalId  String   @unique
   services    Service[]
+  mechanic    Mechanic? @relation(fields: [mechanicId], references: [id])
+  mechanicId  String
 }
 
 model Proposal {
