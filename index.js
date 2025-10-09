@@ -2,6 +2,7 @@ import express from 'express'
 import morgan from 'morgan'
 import authRoutes from './src/modules/auth/presentation/routes/auth.routes.js'
 import vehicleRoutes from './src/modules/vehicle/presentation/routes/vehicle.routes.js'
+import clientRoutes from './src/modules/client/presentation/routes/client.routes.js'
 import userRoutes from './src/modules/auth/presentation/routes/user.routes.js'
 import resourceRoutes from './src/modules/resources/presentation/routes/resource.routes.js'
 import stockTransactionRoutes from './src/modules/resources/presentation/routes/stock-transaction.routes.js'
@@ -16,6 +17,7 @@ app.use(express.json())
 
 app.use('/auth', authRoutes)
 app.use('/vehicles', vehicleRoutes)
+app.use('/clients', clientRoutes)
 app.use('/users', userRoutes)
 app.use('/resources', resourceRoutes)
 app.use('/stock-transactions', stockTransactionRoutes)
