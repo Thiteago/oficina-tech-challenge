@@ -62,7 +62,6 @@ export class ClientService{
       
       return { client: clientRestored };
     }catch (error) {
-      console.log(error)
       return { errors: [{ error: "Internal server error" }] };
     }
   }
