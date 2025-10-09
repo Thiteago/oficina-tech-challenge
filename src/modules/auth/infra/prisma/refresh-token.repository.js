@@ -19,7 +19,9 @@ export class RefreshTokenRepository {
       expiresAt: new Date(Date.now() + 15 * 24 * 60 * 60 * 1000)
     });
 
-    await prisma.refreshToken.delete({ where: { id: tokenData.id } });
+    if (tokenData.id) {
+      await prisma.refreshToken.delete({ where: { id: tokenData.id } });
+    }
 
     return { token, refreshToken };
   }

@@ -75,7 +75,8 @@ model Mechanic {
   userId    String   @unique
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
-  // ... outros campos
+  deletedAt DateTime?
+  serviceOrders Service_Order[]
 }
 
 model Address {
@@ -114,6 +115,8 @@ model Service_Order {
   proposal    Proposal @relation(fields: [proposalId], references: [id])
   proposalId  String   @unique
   services    Service[]
+  mechanic    Mechanic? @relation(fields: [mechanicId], references: [id])
+  mechanicId  String
 }
 
 model Proposal {
@@ -153,22 +156,44 @@ model ServiceResources {
 
 model Resource {
   id          String   @id @default(uuid())
-  name        String
+  name        String @unique
   description String
   price       Float
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
+  deletedAt   DateTime?
   ServiceResources ServiceResources[]
-  stockTransactions StockTransaction[]
+  stockTransactionsItems StockTransactionItem[]
+  inventory   Inventory?
 }
 
-model StockTransaction {
+model Inventory {
+  id        String   @id @default(uuid())
+  resource      Resource     @relation(fields: [resourceId], references: [id])
+  resourceId    String   @unique
+  quantity  Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model StockTransactionItem {
   id        String   @id @default(uuid())
   resource      Resource     @relation(fields: [resourceId], references: [id])
   resourceId    String
   quantity  Int
   type      transactionType @default(IN)
+  transaction StockTransaction @relation(fields: [transactionId], references: [id])
+  transactionId String
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+  deletedAt DateTime?
+}
+
+model StockTransaction {
+  id        String   @id @default(uuid())
+  items     StockTransactionItem[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  deletedAt DateTime?
 }
 
