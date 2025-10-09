@@ -82,6 +82,9 @@ model Mechanic {
 model Address {
   id        String   @id @default(uuid())
   street    String
+  number    String
+  neighborhood String
+  complement String?
   city      String
   state     String
   zipCode   String
