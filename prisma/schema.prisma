@@ -117,7 +117,7 @@ model Service_Order {
   updatedAt   DateTime @updatedAt
   proposal    Proposal @relation(fields: [proposalId], references: [id])
   proposalId  String   @unique
-  services    Service[]
+  services    Service_ServiceOrder[]
   mechanic    Mechanic? @relation(fields: [mechanicId], references: [id])
   mechanicId  String
 }
@@ -144,9 +144,17 @@ model Service {
   price         Float
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
-  serviceOrder  Service_Order @relation(fields: [serviceOrderId], references: [id])
+  deletedAt     DateTime?
+  serviceOrders Service_ServiceOrder[]
+  serviceResources ServiceResources[]
+}
+
+model Service_ServiceOrder {
+  serviceId      String
   serviceOrderId String
-  ServiceResources ServiceResources[]
+  service        Service      @relation(fields: [serviceId], references: [id])
+  serviceOrder   Service_Order @relation(fields: [serviceOrderId], references: [id])
+  @@id([serviceId, serviceOrderId])
 }
 
 model ServiceResources {
