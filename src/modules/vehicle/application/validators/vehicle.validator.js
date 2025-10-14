@@ -53,11 +53,6 @@ export class VehicleValidator {
       } 
     }
 
-    if (clientId) {
-      const clientExists = await this.clientRepository.findById(clientId);
-      if (!clientExists) this.errors.push("Cliente não existente")
-    }
-
     return this.errors;
   }
 

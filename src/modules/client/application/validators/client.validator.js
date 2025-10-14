@@ -23,7 +23,7 @@ export class ClientValidator{
       if (existingUser && existingUser.status === 'INACTIVE') {
         this.errors.push("Usuário está inativo");
       }
-      if (existingUser.client) {
+      if (existingUser && existingUser.client) {
         this.errors.push("Usuário já está associado a um cliente");
       }
     }

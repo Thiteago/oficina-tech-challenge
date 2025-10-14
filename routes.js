@@ -7,6 +7,7 @@ import stockTransactionRoutes from './src/modules/resources/presentation/routes/
 import inventoryRoutes from './src/modules/resources/presentation/routes/inventory.routes.js';
 import mechanicRoutes from './src/modules/mechanic/presentation/routes/mechanic.routes.js';
 import serviceRoutes from './src/modules/services/presentation/routes/service.routes.js';
+import serviceOrderRoutes from './src/modules/service_order/presentation/routes/service_order.routes.js';
 import swaggerUi from 'swagger-ui-express'
 import specs from './swagger.js'
 
@@ -20,5 +21,6 @@ export function setupRoutes(app) {
   app.use('/inventory', inventoryRoutes);
   app.use('/mechanics', mechanicRoutes);
   app.use('/services', serviceRoutes);
+  app.use('/service-orders', serviceOrderRoutes);
   app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(specs));
 }
