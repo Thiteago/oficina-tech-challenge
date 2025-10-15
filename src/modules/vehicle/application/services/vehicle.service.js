@@ -9,9 +9,7 @@ export class VehicleService {
     const validator = new VehicleValidator(data, vehicleRepository, clientRepository);
     const errors = await validator.validateCreate();
 
-    if (errors.length > 0) {
-      return { errors };
-    }
+    if (errors && errors.length > 0) return { errors };
 
     const vehicle = await vehicleRepository.create(data);
     return { vehicle };
@@ -34,9 +32,7 @@ export class VehicleService {
     const validator = new VehicleValidator(data, vehicleRepository, clientRepository);
     const errors = await validator.validateUpdate(id);
 
-    if (errors.length > 0) {
-      return { errors };
-    }
+    if (errors && errors.length > 0) return { errors };
 
     const vehicle = await vehicleRepository.update(id, data);
     return { vehicle };
@@ -46,7 +42,7 @@ export class VehicleService {
     const validator = new VehicleValidator(vehicleRepository, clientRepository);
     const errors = await validator.validateRestore(id);
 
-    if (errors.length > 0) return { errors };
+    if (errors && errors.length > 0) return { errors };
 
     const vehicle = await vehicleRepository.restore(id);
     return { vehicle };
@@ -55,9 +51,7 @@ export class VehicleService {
   static async delete(id) {
     const validator = new VehicleValidator(vehicleRepository, clientRepository);
     const errors = await validator.validateDelete(id);
-    if (errors.length > 0) {
-      return { errors };
-    }
+    if (errors && errors.length > 0) return { errors };
     await vehicleRepository.softDelete(id);
     return;
   }
