@@ -129,4 +129,12 @@ export class ClientValidator{
     return this.errors;
   }
 
+  async validateFindByDocument(document){
+    if (!document) {
+      this.errors.push("Documento é obrigatório");
+      return this.errors;
+    }
+    return this.errors;
+  }
+
 }
