@@ -1,12 +1,13 @@
 import { validStatuses } from "../../domain/constants/service_order.constants.js";
 
 export class ServiceOrderValidator {
-  constructor(data, serviceOrderRepository, serviceRepository, mechanicRepository, vehicleRepository) {
+  constructor(data, serviceOrderRepository, serviceRepository, mechanicRepository, vehicleRepository, clientRepository = null) {
     this.data = data;
     this.serviceOrderRepository = serviceOrderRepository;
     this.serviceRepository = serviceRepository;
     this.mechanicRepository = mechanicRepository;
     this.vehicleRepository = vehicleRepository;
+    this.clientRepository = clientRepository;
     this.errors = [];
   }
 
@@ -171,6 +172,20 @@ export class ServiceOrderValidator {
     const serviceOrder = await this.serviceOrderRepository.findById(id);
     if (!serviceOrder) {
       this.errors.push('Ordem de serviço não encontrada');
+    }
+
+    return this.errors;
+  }
+
+  async validateListByClient(clientId) {
+    if (!clientId || typeof clientId !== 'string' || clientId.trim() === '') {
+      this.errors.push('clientId é obrigatório e deve ser uma string não vazia.');
+      return this.errors;
+    }
+
+    const client = await this.clientRepository.findById(clientId);
+    if (!client) {
+      this.errors.push('Cliente não encontrado.');
     }
 
     return this.errors;

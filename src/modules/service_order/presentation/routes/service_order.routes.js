@@ -52,5 +52,11 @@ router.put(
   requireRole(['ADMIN', 'MECHANIC']),
   (req, res) => ServiceOrderController.defineStatus(req, res)
 );
+router.get(
+  '/client/:clientId',
+  authMiddleware,
+  requireRole(['ADMIN', 'MECHANIC', 'CLIENT']),
+  (req, res) => ServiceOrderController.listByClient(req, res)
+)
 
 export default router;
