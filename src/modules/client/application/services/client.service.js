@@ -84,7 +84,7 @@ export class ClientService{
     const clientValidator = new ClientValidator({}, clientRepository);
     try{
       const errors = await clientValidator.validateFindByDocument(document);
-      if (errors.length > 0) return { errors };
+      if (errors && errors.length > 0) return { errors };
 
       const client = await clientRepository.findByDocument(document);
       if(!client) return { errors: [{ error: "Client not found" }]};
