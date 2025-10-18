@@ -59,4 +59,14 @@ export class ClientController {
       return res.status(500).json({ error: "Internal server error" });
     }
   }
+
+  static async findByDocument(req, res) {
+    try {
+      const { errors, client } = await ClientService.findByDocument(req.body.document);
+      if (errors) return res.status(404).json({ error: errors });
+      return res.status(200).json(client);
+    } catch (error) {
+      return res.status(500).json({ error: "Internal server error" });
+    }
+  }
 }

@@ -85,4 +85,14 @@ export class ServiceOrderController {
       return res.status(500).json({ error: 'Internal server error' });
     }
   }
+
+  static async listByClient(req, res) {
+    try {
+      const { errors, serviceOrders } = await ServiceOrderService.listByClient(req.params.clientId);
+      if (errors) return res.status(404).json({ error: errors });
+      return res.status(200).json(serviceOrders);
+    } catch (error) {
+      return res.status(500).json({ error: 'Internal server error' });
+    }
+  }
 }

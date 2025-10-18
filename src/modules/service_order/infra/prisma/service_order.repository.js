@@ -36,7 +36,7 @@ export class ServiceOrderRepository {
 
   async findAll() {
     const serviceOrders = await prisma.service_Order.findMany({
-      include: { services: { include: { service: true } }, proposal: true },
+      include: { services: { include: { service: true } }, vehicle: true, proposal: true },
     });
     return serviceOrders.map(so => new ServiceOrder(so)) || [];
   }
@@ -113,5 +113,17 @@ export class ServiceOrderRepository {
       include: { services: { include: { service: true } }, proposal: true },
     });
     return new ServiceOrder(serviceOrder);
+  }
+
+  async findByClientId(clientId) {
+    const serviceOrders = await prisma.service_Order.findMany({
+      where: {
+        vehicle: {
+          clientId: clientId
+        }
+      },
+      include: { services: { include: { service: true } }, vehicle: true, proposal: true },
+    });
+    return serviceOrders.map(so => new ServiceOrder(so)) || [];
   }
 }

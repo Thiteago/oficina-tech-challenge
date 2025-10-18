@@ -79,4 +79,18 @@ export class ClientService{
       return { errors: [{ error: "Internal server error" }] };
     }
   }
+
+  static async findByDocument(document){
+    const clientValidator = new ClientValidator({}, clientRepository);
+    try{
+      const errors = await clientValidator.validateFindByDocument(document);
+      if (errors && errors.length > 0) return { errors };
+
+      const client = await clientRepository.findByDocument(document);
+      if(!client) return { errors: [{ error: "Client not found" }]};
+      return { client };
+    }catch (error) {
+      return { errors: [{ error: "Internal server error" }] };
+    }
+  }
 }
