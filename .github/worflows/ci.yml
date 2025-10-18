@@ -1,9 +1,12 @@
-name: CI
+name: Oficina Tech Challenge CI
+run-name: ${{ github.actor }} is testing out GitHub Actions 🚀
 
 on:
   push:
-  pull_request:
-  
+    branches: ['**']
+  pull_request: 
+    branches: ['**']
+
 jobs:
   test:
     runs-on: ubuntu-latest
