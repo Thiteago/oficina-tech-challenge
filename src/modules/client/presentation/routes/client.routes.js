@@ -10,5 +10,6 @@ router.post('/', authMiddleware, requireRole(['ADMIN', 'CLIENT']), (req, res) =>
 router.patch('/:id/restore', authMiddleware, requireRole(['ADMIN', 'CLIENT']), (req, res) => ClientController.restore(req, res));
 router.patch('/:id', authMiddleware, requireRole(['ADMIN', 'CLIENT']), (req, res) => ClientController.update(req, res));
 router.delete('/:id', authMiddleware, requireRole(['ADMIN', 'CLIENT']), (req, res) => ClientController.delete(req, res));
+router.post('/findByDocument', authMiddleware, requireRole(['ADMIN', 'CLIENT']), (req, res) => ClientController.findByDocument(req, res));
 
 export default router;

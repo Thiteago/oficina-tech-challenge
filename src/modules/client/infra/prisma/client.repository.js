@@ -126,4 +126,9 @@ export class ClientRepository {
     const client = await prisma.client.findFirst({ where: { document, documentType } });
     return client ? new Client(client) : null;
   }
+
+  async findByDocument(document) {
+    const client = await prisma.client.findFirst({ where: { document } });
+    return client ? new Client(client) : null;
+  }
 }

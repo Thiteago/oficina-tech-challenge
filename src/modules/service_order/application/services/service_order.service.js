@@ -3,11 +3,13 @@ import { ServiceOrderRepository } from "../../infra/prisma/service_order.reposit
 import { ServiceRepository } from "../../../services/infra/prisma/service.repository.js";
 import { MechanicRepository } from "../../../mechanic/infra/prisma/mechanic.repository.js";
 import { VehicleRepository } from "../../../vehicle/infra/prisma/vehicle.repository.js";
+import { ClientRepository } from "../../../client/infra/prisma/client.repository.js";
 
 const serviceOrderRepository = new ServiceOrderRepository();
 const serviceRepository = new ServiceRepository();
 const mechanicRepository = new MechanicRepository();
 const vehicleRepository = new VehicleRepository();
+const clientRepository = new ClientRepository();
 
 export class ServiceOrderService {
   static async create(data) {
@@ -130,5 +132,25 @@ export class ServiceOrderService {
       return { errors: ["Ordem de serviço não encontrada"] };
     }
     return { serviceOrder };
+  }
+
+  static async listByClient(clientId) {
+    const validator = new ServiceOrderValidator(
+      {},
+      serviceOrderRepository,
+      serviceRepository,
+      null,
+      null,
+      clientRepository
+    );
+    const errors = await validator.validateListByClient(clientId);
+    if (errors.length > 0) {
+      return { errors };
+    }
+    const serviceOrders = await serviceOrderRepository.findByClientId(clientId);
+    if (!serviceOrders) {
+      return { errors: ["Nenhuma ordem de serviço encontrada para este cliente"] };
+    }
+    return { serviceOrders };
   }
 }
