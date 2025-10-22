@@ -1,8 +1,8 @@
-import { VehicleRepository } from "../../../src/modules/vehicle/infra/prisma/vehicle.repository.js";
-import { Vehicle } from "../../../src/modules/vehicle/domain/entities/vehicle.entity.js";
-import prisma from "../../../src/shared/infra/database/prisma.js";
+import { VehicleRepository } from "../../../../../src/contexts/workshop/vehicle/infra/prisma/vehicle.repository.js";
+import { Vehicle } from "../../../../../src/contexts/workshop/vehicle/domain/entities/vehicle.entity.js";
+import prisma from "../../../../../src/shared/infra/database/prisma.js";
 
-jest.mock('../../../src/shared/infra/database/prisma.js', () => ({
+jest.mock('../../../../../src/shared/infra/database/prisma.js', () => ({
   __esModule: true,
   default: {
     vehicle: {

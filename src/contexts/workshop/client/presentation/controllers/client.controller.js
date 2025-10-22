@@ -1,6 +1,6 @@
 import { ClientService } from "../../application/services/client.service.js";
 import { ClientRepository } from "../../infra/prisma/client.repository.js";
-import { UserRepository } from "../../../auth/infra/prisma/user.repository.js";
+import { UserRepository } from "../../../../identity/auth/infra/prisma/user.repository.js";
 
 const clientRepo = new ClientRepository();
 const userRepo = new UserRepository();

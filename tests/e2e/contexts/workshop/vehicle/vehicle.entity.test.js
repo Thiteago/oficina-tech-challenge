@@ -1,4 +1,4 @@
-import { Vehicle } from "../../../src/modules/vehicle/domain/entities/vehicle.entity.js";
+import { Vehicle } from "../../../../../src/contexts/workshop/vehicle/domain/entities/vehicle.entity.js";
 
 describe('Vehicle Entity', () => {
   describe('Constructor', () => {

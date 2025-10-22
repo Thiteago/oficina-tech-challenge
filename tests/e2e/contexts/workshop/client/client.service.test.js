@@ -1,7 +1,7 @@
-import { ClientService } from '../../../src/modules/client/application/services/client.service.js';
-import { ClientValidator } from '../../../src/modules/client/application/validators/client.validator.js';
+import { ClientService } from '../../../../../src/contexts/workshop/client/application/services/client.service.js';
+import { ClientValidator } from '../../../../../src/contexts/workshop/client/application/validators/client.validator.js';
 
-jest.mock('../../../src/modules/client/application/validators/client.validator.js');
+jest.mock('../../../../../src/contexts/workshop/client/application/validators/client.validator.js');
 
 const mockClientRepository = {
   findById: jest.fn(),

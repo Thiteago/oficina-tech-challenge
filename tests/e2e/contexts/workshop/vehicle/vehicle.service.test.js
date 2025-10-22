@@ -1,7 +1,7 @@
-import { VehicleService } from "../../../src/modules/vehicle/application/services/vehicle.service.js";
-import { VehicleValidator } from "../../../src/modules/vehicle/application/validators/vehicle.validator.js";
+import { VehicleService } from "../../../../../src/contexts/workshop/vehicle/application/services/vehicle.service.js";
+import { VehicleValidator } from "../../../../../src/contexts/workshop/vehicle/application/validators/vehicle.validator.js";
 
-jest.mock('../../../src/modules/vehicle/application/validators/vehicle.validator.js');
+jest.mock('../../../../../src/contexts/workshop/vehicle/application/validators/vehicle.validator.js');
 
 const mockValidatorInstance = {
   validateCreate: jest.fn(),

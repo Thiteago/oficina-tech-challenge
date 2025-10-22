@@ -1,9 +1,9 @@
-import { ClientController } from '../../../src/modules/client/presentation/controllers/client.controller.js';
-import { ClientService } from "../../../src/modules/client/application/services/client.service.js";
+import { ClientController } from '../../../../../src/contexts/workshop/client/presentation/controllers/client.controller.js';
+import { ClientService } from "../../../../../src/contexts/workshop/client/application/services/client.service.js";
 
-jest.mock('../../../src/modules/client/application/services/client.service.js');
-jest.mock('../../../src/modules/client/infra/prisma/client.repository.js');
-jest.mock('../../../src/modules/auth/infra/prisma/user.repository.js');
+jest.mock('../../../../../src/contexts/workshop/client/application/services/client.service.js');
+jest.mock('../../../../../src/contexts/workshop/client/infra/prisma/client.repository.js');
+jest.mock('../../../../../src/contexts/identity/auth/infra/prisma/user.repository.js');
 
 describe('ClientController', () => {
   let mockReq;

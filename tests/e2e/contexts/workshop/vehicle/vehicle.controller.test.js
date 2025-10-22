@@ -1,9 +1,9 @@
-import { VehicleController } from '../../../src/modules/vehicle/presentation/controllers/vehicle.controller.js';
-import { VehicleService } from "../../../src/modules/vehicle/application/services/vehicle.service.js";
+import { VehicleController } from '../../../../../src/contexts/workshop/vehicle/presentation/controllers/vehicle.controller.js';
+import { VehicleService } from "../../../../../src/contexts/workshop/vehicle/application/services/vehicle.service.js";
 
-jest.mock('../../../src/modules/vehicle/application/services/vehicle.service.js');
-jest.mock('../../../src/modules/vehicle/infra/prisma/vehicle.repository.js');
-jest.mock('../../../src/modules/client/infra/prisma/client.repository.js');
+jest.mock('../../../../../src/contexts/workshop/vehicle/application/services/vehicle.service.js');
+jest.mock('../../../../../src/contexts/workshop/vehicle/infra/prisma/vehicle.repository.js');
+jest.mock('../../../../../src/contexts/workshop/client/infra/prisma/client.repository.js');
 
 describe('VehicleController', () => {
   let mockReq;

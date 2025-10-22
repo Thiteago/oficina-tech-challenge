@@ -1,8 +1,8 @@
-import { ClientRepository } from '../../../src/modules/client/infra/prisma/client.repository.js';
-import { Client } from '../../../src/modules/client/domain/entities/client.entity.js';
-import prisma from '../../../src/shared/infra/database/prisma.js';
+import { ClientRepository } from '../../../../../src/contexts/workshop/client/infra/prisma/client.repository.js';
+import { Client } from '../../../../../src/contexts/workshop/client/domain/entities/client.entity.js';
+import prisma from '../../../../../src/shared/infra/database/prisma.js';
 
-jest.mock('../../../src/shared/infra/database/prisma.js', () => {
+jest.mock('../../../../../src/shared/infra/database/prisma.js', () => {
   const mockPrisma = {
     $transaction: jest.fn(),
     client: {
@@ -27,7 +27,7 @@ jest.mock('../../../src/shared/infra/database/prisma.js', () => {
   };
 });
 
-const mockPrisma = require('../../../src/shared/infra/database/prisma.js').default;
+const mockPrisma = require('../../../../../src/shared/infra/database/prisma.js').default;
 
 
 describe('ClientRepository', () => {

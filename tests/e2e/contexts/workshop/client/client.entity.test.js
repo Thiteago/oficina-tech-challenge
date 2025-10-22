@@ -1,4 +1,4 @@
-import { Client } from '../../../src/modules/client/domain/entities/client.entity.js';
+import { Client } from '../../../../../src/contexts/workshop/client/domain/entities/client.entity.js';
 
 describe('Client Entity', () => {
   describe('Constructor', () => {
