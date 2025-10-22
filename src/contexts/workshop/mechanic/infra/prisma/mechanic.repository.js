@@ -1,4 +1,4 @@
-import prisma from "../../../../shared/infra/database/prisma.js";
+import prisma from "../../../../../shared/infra/database/prisma.js";
 import { Mechanic } from "../../domain/entities/mechanic.entity.js";
 
 export class MechanicRepository {
