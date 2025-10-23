@@ -1,73 +1,97 @@
 import { MechanicValidator } from '../validators/mechanic.validator.js';
-import { UserValidator } from '../../../auth/application/validators/user.validator.js';
-import { MechanicRepository } from '../../infra/prisma/mechanic.repository.js';
-import { UserRepository } from '../../../auth/infra/prisma/user.repository.js';
-
-const mechanicRepository = new MechanicRepository();
-const userRepository = new UserRepository();
+import { UserValidator } from '../../../../identity/auth/application/validators/user.validator.js';
 
 export class MechanicService {
-  static async create(data) {
-    const userValidator = new UserValidator(userRepository, data);
-    const errors = await userValidator.validateCreate(["role"]);
+  constructor(mechanicRepository, userRepository) {
+    this.mechanicRepository = mechanicRepository;
+    this.userRepository = userRepository;
+  }
 
-    if (errors.length > 0) {
-      return { errors };
+  async create(data) {
+    try {
+      const userValidator = new UserValidator(this.userRepository, data);
+      const errors = await userValidator.validateCreate(["role"]);
+
+      if (errors.length > 0) {
+        return { errors };
+      }
+
+      const { email, name, password, ...mechanicData } = data;
+      const role = 'MECHANIC';
+      const user = await this.userRepository.create({ email, name, password, role });
+      const mechanic = await this.mechanicRepository.create({ ...mechanicData, userId: user.id });
+      return { mechanic };
+    } catch (error) {
+      return { errors: [{ error: "Internal server error" }] };
     }
-
-    const { email, name, password, ...mechanicData } = data;
-    const role = 'MECHANIC';
-    const user = await userRepository.create({ email, name, password, role });
-    const mechanic = await mechanicRepository.create({ ...mechanicData, userId: user.id });
-    return { mechanic };
   }
 
-  static async get(id) {
-    const mechanic = await mechanicRepository.findById(id);
-    if (!mechanic) {
-      return { errors: ['Mecânico não encontrado'] };
+  async get(id) {
+    try {
+      const mechanic = await this.mechanicRepository.findById(id);
+      if (!mechanic) {
+        return { errors: ['Mecânico não encontrado'] };
+      }
+      return { mechanic };
+    } catch (error) {
+      return { errors: [{ error: "Internal server error" }] };
     }
-    return { mechanic };
   }
 
-  static async list() {
-    const mechanics = await mechanicRepository.findAll();
-    return { mechanics };
-  }
-
-  static async update(id, data) {
-    const validator = new MechanicValidator(data, mechanicRepository);
-    const errors = await validator.validateUpdate(id);
-
-    if (errors.length > 0) {
-      return { errors };
+  async list() {
+    try {
+      const mechanics = await this.mechanicRepository.findAll();
+      return { mechanics };
+    } catch (error) {
+      return { errors: [{ error: "Internal server error" }] };
     }
-
-    const mechanic = await mechanicRepository.update(id, data);
-    return { mechanic };
   }
 
-  static async restore(id) {
-    const validator = new MechanicValidator({}, mechanicRepository);
-    const errors = await validator.validateRestore(id);
+  async update(id, data) {
+    try{
+      const validator = new MechanicValidator(data, this.mechanicRepository);
+      const errors = await validator.validateUpdate(id);
 
-    if (errors.length > 0) return { errors };
+      if (errors.length > 0) {
+        return { errors };
+      }
 
-    const mechanic = await mechanicRepository.restore(id);
-    const user = await userRepository.update(mechanic.userId, { status: 'ACTIVE' });
-    return { mechanic };
-  }
-
-  static async delete(id) {
-    const validator = new MechanicValidator({}, mechanicRepository);
-    const errors = await validator.validateDelete(id);
-    if (errors.length > 0) {
-      return { errors };
+      const mechanic = await this.mechanicRepository.update(id, data);
+      return { mechanic };
+    } catch (error) {
+      return { errors: [{ error: "Internal server error" }] };
     }
+  }
 
-    const mechanic = await mechanicRepository.findById(id);
-    await mechanicRepository.softDelete(id);
-    await userRepository.softDelete(mechanic.userId);
-    return {};
+  async restore(id) {
+    try {
+      const validator = new MechanicValidator({}, this.mechanicRepository);
+      const errors = await validator.validateRestore(id);
+
+      if (errors.length > 0) return { errors };
+
+      const mechanic = await this.mechanicRepository.restore(id);
+      const user = await this.userRepository.update(mechanic.userId, { status: 'ACTIVE' });
+      return { mechanic };
+    } catch (error) {
+      return { errors: [{ error: "Internal server error" }] };
+    }
+  }
+
+  async delete(id) {
+    try {
+      const validator = new MechanicValidator({}, this.mechanicRepository);
+      const errors = await validator.validateDelete(id);
+      if (errors.length > 0) {
+        return { errors };
+      }
+
+      const mechanic = await this.mechanicRepository.findById(id);
+      await this.mechanicRepository.softDelete(id);
+      await this.userRepository.softDelete(mechanic.userId);
+      return {};
+    } catch (error) {
+      return { errors: [{ error: "Internal server error" }] };
+    }
   }
 }
