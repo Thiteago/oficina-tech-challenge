@@ -39,7 +39,6 @@ export class ProposalService {
 
   static async list() {
     const proposals = await proposalRepository.findAll();
-    console.log(proposals)
     return { proposals };
   }
 
