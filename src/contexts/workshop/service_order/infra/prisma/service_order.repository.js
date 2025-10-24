@@ -1,4 +1,4 @@
-import prisma from "../../../../shared/infra/database/prisma.js";
+import prisma from "../../../../../shared/infra/database/prisma.js";
 import { ServiceOrder } from "../../domain/entities/service_order.entity.js";
 import { ProposalRepository } from '../../../proposal/infra/prisma/proposal.repository.js'
 
@@ -49,7 +49,7 @@ export class ServiceOrderRepository {
   async findById(id) {
     const serviceOrder = await prisma.service_Order.findUnique({
       where: { id },
-      include: { services: { include: { service: true } }, proposal: true },
+      include: { services: { include: { service: true } }, vehicle: true, proposal: true },
     });
     return serviceOrder ? new ServiceOrder(serviceOrder) : null;
   }

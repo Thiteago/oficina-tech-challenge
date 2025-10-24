@@ -1,6 +1,6 @@
 import { StockTransactionValidator } from "../validators/stock-transaction.validator.js";
-import { StockTransactionRepository } from "../../../resources/infra/prisma/stock-transaction.repository.js";
-import { InventoryRepository } from "../../../resources/infra/prisma/inventory.repository.js";
+import { StockTransactionRepository } from "../../infra/prisma/stock-transaction.repository.js";
+import { InventoryRepository } from "../../../inventory/infra/prisma/inventory.repository.js";
 import { ResourceRepository } from "../../../resources/infra/prisma/resource.repository.js";
 
 const stockTransactionRepository = new StockTransactionRepository();

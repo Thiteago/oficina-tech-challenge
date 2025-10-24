@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { ResourceController } from '../controllers/resource.controller.js';
-import { authMiddleware, requireRole } from '../../../../shared/infra/http/middlewares/auth.js';
+import { authMiddleware, requireRole } from '../../../../../shared/infra/http/middlewares/auth.js';
 
 const router = Router();
 

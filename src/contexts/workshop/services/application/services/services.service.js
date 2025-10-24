@@ -1,6 +1,6 @@
 import { ServiceValidator } from '../validators/service.validator.js';
 import { ServiceRepository } from '../../infra/prisma/service.repository.js';
-import { ResourceRepository } from '../../../../../modules/resources/infra/prisma/resource.repository.js';
+import { ResourceRepository } from '../../../../../contexts/inventory/resources/infra/prisma/resource.repository.js';
 
 const serviceRepository = new ServiceRepository();
 const resourceRepository = new ResourceRepository();
