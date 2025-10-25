@@ -7,7 +7,7 @@
 
 /**
  * @swagger
- * /inventories:
+ * /inventory:
  *   get:
  *     summary: Get all inventory items
  *     tags: [Inventory]
@@ -24,7 +24,7 @@
 
 /**
  * @swagger
- * /inventories/{id}:
+ * /inventory/{id}:
  *   get:
  *     summary: Get an inventory item by ID
  *     tags: [Inventory]

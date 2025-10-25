@@ -24,12 +24,15 @@
  *               type: string
  *             vehicleId:
  *               type: string
+ *             createProposal:
+ *               type: boolean
  *             services:
  *               type: array
  *               items:
  *                 type: string
  *         example:
  *           description: "Description for Service Order 1"
+ *           createProposal: True
  *           vehicleId: "Vehicle 1"
  *           services: ["Service 1", "Service 2"]
  *     responses:
