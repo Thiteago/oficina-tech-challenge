@@ -7,6 +7,10 @@ export class InventoryRepository {
     return inventories.map(inventory => new Inventory(inventory)) || [];
   }
 
+  async findManyByCondition(condition){
+    return await prisma.inventory.findMany(condition);
+  }
+
   async findById(id) {
     const inventory = await prisma.inventory.findUnique({ where: { id }, include: { resource: true } });
     return inventory ? new Inventory(inventory) : null;
