@@ -1,13 +1,14 @@
-import { validStatuses } from "../../domain/constants/service_order.constants.js";
+import { validStatuses, finishedStatuses } from "../../domain/constants/service_order.constants.js";
 
 export class ServiceOrderValidator {
-  constructor(data, serviceOrderRepository, serviceRepository, mechanicRepository, vehicleRepository, clientRepository = null) {
+  constructor(data, serviceOrderRepository, serviceRepository, mechanicRepository, vehicleRepository, clientRepository, inventoryRepository) {
     this.data = data;
     this.serviceOrderRepository = serviceOrderRepository;
     this.serviceRepository = serviceRepository;
     this.mechanicRepository = mechanicRepository;
     this.vehicleRepository = vehicleRepository;
     this.clientRepository = clientRepository;
+    this.inventoryRepository = inventoryRepository;
     this.errors = [];
   }
 
@@ -170,16 +171,44 @@ export class ServiceOrderValidator {
   }
 
   async validateDefineStatus(id, status) {
-    if (!status || typeof status !== 'string' || !validStatuses.includes(status)) {
-      this.errors.push(`Status inválido. Valores permitidos: ${validStatuses.join(', ')}.`);
-      return this.errors;
-    }
-
     const serviceOrder = await this.serviceOrderRepository.findById(id);
     if (!serviceOrder) {
       this.errors.push('Ordem de serviço não encontrada');
+      return this.errors;
     }
+    
+    if (!status || typeof status !== 'string' || (!validStatuses.includes(status) && !finishedStatuses.includes(status))) {
+      this.errors.push(`Status inválido. Valores permitidos: ${validStatuses.join(', ')}${finishedStatuses.join(', ')}.`);
+      return this.errors;
+    }else if(status == serviceOrder.status){
+      this.errors.push("O status informado já condiz com o status atual da ordem de serviço.");
+    }else if(validStatuses.includes(status) && finishedStatuses.includes(serviceOrder.status)){
+      this.errors.push("O status atual da ordem de serviço está finalizada, não é possível definir o status como pendente.");
+    }else if (status === 'FINISHED') {
+      const resourceMap = {};
+      for (const serviceOrderObject of serviceOrder.services) {
+        for (const serviceResource of serviceOrderObject.service.serviceResources) {
+          if(!resourceMap[serviceResource.resourceId]) resourceMap[serviceResource.resourceId] = 0;
+          resourceMap[serviceResource.resourceId] += serviceResource.quantity;
+        }
+      }
 
+      const resourceIds = Object.keys(resourceMap);
+      const inventories = await this.inventoryRepository.findManyByCondition({
+        where: { resourceId: { in: resourceIds } }
+      })
+
+      for(const resourceId of resourceIds) {
+        const required = resourceMap[resourceId];
+        const inventory = inventories.find(inv => inv.resourceId === resourceId);
+        if(!inventory || inventory.quantity < required) {
+          this.errors.push(
+            `Recurso insuficiente em estoque: recurso ${resourceId} necessário ${required}, disponível ${inventory ? inventory.quantity : 0}.`
+          );
+        }
+      }
+    }
+    
     return this.errors;
   }
 

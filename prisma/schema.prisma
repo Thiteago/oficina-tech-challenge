@@ -169,6 +169,7 @@ model ServiceResources {
   resourceId  String
   service   Service  @relation(fields: [serviceId], references: [id])
   resource    Resource   @relation(fields: [resourceId], references: [id])
+  quantity Int @default(1)
   @@id([serviceId, resourceId])
 }
 
