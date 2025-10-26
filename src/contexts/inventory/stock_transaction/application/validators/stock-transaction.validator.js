@@ -7,42 +7,37 @@ export class StockTransactionValidator {
     this.errors = [];
   }
 
-  async validateCreate() {
-    if (!this.data.items || !Array.isArray(this.data.items) || this.data.items.length === 0) {
+  async validateBase(){
+    const { items } = this.data;
+    if (!items || !Array.isArray(items) || items.length === 0) {
       this.errors.push("Items da transação são obrigatórios e devem ser uma lista não vazia");
       return this.errors;
-    }
-
-    for (const item of this.data.items) {
-      if (!item.resourceId) {
-        this.errors.push("resourceId é obrigatório para cada item");
-      } else {
-        const resource = await this.resourceRepository.findById(item.resourceId);
-        if (!resource) {
-          this.errors.push(`Recurso com id ${item.resourceId} não encontrado`);
+    }else{
+      for (const item of items) {
+        if (!item.resourceId) {
+          this.errors.push("resourceId é obrigatório para cada item");
         }
+      }
+    }
+  }
+
+  async validateCreate() {
+    this.validateBase()
+    if(this.errors.length > 0) return this.errors;
+
+    const { items } = this.data;
+
+    for (const item of items) {
+      const resource = await this.resourceRepository.findById(item.resourceId);
+      if (!resource) {
+        this.errors.push(`Recurso com id ${item.resourceId} não encontrado`);
       }
       
       if (typeof item.quantity !== 'number' || item.quantity <= 0) {
         this.errors.push("quantity deve ser um número maior que zero para cada item");
       }
 
-      if (!['IN', 'OUT'].includes(item.type)) {
-        this.errors.push("type deve ser 'IN' ou 'OUT' para cada item");
-      }
-
-      if(item.type === 'OUT') {
-        const resource = await this.resourceRepository.findById(item.resourceId);
-        if (!resource) {
-          this.errors.push(`Recurso com id ${item.resourceId} não encontrado`);
-          continue;
-        }
-        const inventory = await this.inventoryRepository.findByResourceId(item.resourceId);
-        const currentQuantity = inventory ? inventory.quantity : 0;
-        if (item.quantity > currentQuantity) {
-          this.errors.push(`Quantidade insuficiente em estoque para o recurso com id ${item.resourceId} / Nome: ${resource.name} - Disponível: ${currentQuantity}, Requerido: ${item.quantity}`);
-        }
-      }
+      if(!await this.validateType(item)) continue;
     }
 
     return this.errors;
@@ -67,5 +62,25 @@ export class StockTransactionValidator {
     }
 
     return errors;
+  }
+
+  async validateType(item){
+    if (!['IN', 'OUT'].includes(item.type)) {
+      this.errors.push("type deve ser 'IN' ou 'OUT' para cada item");
+    }
+
+    if(item.type === 'OUT') {
+      const resource = await this.resourceRepository.findById(item.resourceId);
+      if (!resource) {
+        this.errors.push(`Recurso com id ${item.resourceId} não encontrado`);
+        return false
+      }
+      const inventory = await this.inventoryRepository.findByResourceId(item.resourceId);
+      const currentQuantity = inventory ? inventory.quantity : 0;
+      if (item.quantity > currentQuantity) {
+        this.errors.push(`Quantidade insuficiente em estoque para o recurso com id ${item.resourceId} / Nome: ${resource.name} - Disponível: ${currentQuantity}, Requerido: ${item.quantity}`);
+      }
+    }
+    return true;
   }
 }
