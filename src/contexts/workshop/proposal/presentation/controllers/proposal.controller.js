@@ -15,7 +15,6 @@ export class ProposalController {
       if(errors) return res.status(400).json({ error: errors });
       return res.status(201).json(proposal)
     } catch (error) {
-      console.log(error)
       return res.status(500).json({ error: 'Internal server error' });
     }
   }
