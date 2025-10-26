@@ -7,6 +7,7 @@ export class StockTransactionController {
       if (errors) return res.status(400).json({ error: errors });
       return res.status(201).json(stockTransaction);
     } catch (error) {
+      console.error(error)
       return res.status(500).json({ error: "Internal server error" });
     }
   }
@@ -15,6 +16,7 @@ export class StockTransactionController {
       const { stockTransactions } = await StockTransactionService.list();
       return res.status(200).json(stockTransactions);
     } catch (error) {
+      console.error(error)
       return res.status(500).json({ error: "Internal server error" });
     }
   }
@@ -25,6 +27,7 @@ export class StockTransactionController {
       if (errors) return res.status(404).json({ error: errors });
       return res.status(200).json(stockTransaction);
     } catch (error) {
+      console.error(error)
       return res.status(500).json({ error: "Internal server error" });
     }
   }
@@ -35,6 +38,7 @@ export class StockTransactionController {
       if (errors) return res.status(400).json({ error: errors });
       return res.sendStatus(204);
     } catch (error) {
+      console.error(error)
       return res.status(500).json({ error: "Internal server error" });
     }
   }

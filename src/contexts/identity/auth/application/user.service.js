@@ -88,6 +88,7 @@ export class UserService {
 
       return { status: 200, data: user };
     } catch (error) {
+      console.error(error)
       return { status: 500, error: "Internal server error" };
     }
   }
