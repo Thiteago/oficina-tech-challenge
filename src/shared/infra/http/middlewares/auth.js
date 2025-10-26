@@ -1,5 +1,5 @@
 import { verifyToken } from "../../../auth/jwt.service.js";
-import { UserRepository } from "../../../../modules/auth/infra/prisma/user.repository.js";
+import { UserRepository } from "../../../../contexts/identity/auth/infra/prisma/user.repository.js";
 
 const userRepository = new UserRepository()
 

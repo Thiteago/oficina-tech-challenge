@@ -1,6 +1,6 @@
 import express from "express";
 import UserController from "../controllers/user.controller.js";
-import { authMiddleware, requireRole } from "../../../../shared/infra/http/middlewares/auth.js";
+import { authMiddleware, requireRole } from "../../../../../shared/infra/http/middlewares/auth.js";
 
 const router = express.Router();
 const userController = new UserController();

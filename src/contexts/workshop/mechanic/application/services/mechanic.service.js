@@ -1,7 +1,7 @@
 import { MechanicValidator } from '../validators/mechanic.validator.js';
-import { UserValidator } from '../../../auth/application/validators/user.validator.js';
+import { UserValidator } from '../../../../identity/auth/application/validators/user.validator.js';
 import { MechanicRepository } from '../../infra/prisma/mechanic.repository.js';
-import { UserRepository } from '../../../auth/infra/prisma/user.repository.js';
+import { UserRepository } from '../../../../identity/auth/infra/prisma/user.repository.js';
 
 const mechanicRepository = new MechanicRepository();
 const userRepository = new UserRepository();

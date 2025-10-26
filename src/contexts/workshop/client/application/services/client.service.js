@@ -1,4 +1,4 @@
-import { UserRepository } from "../../../auth/infra/prisma/user.repository.js";
+import { UserRepository } from "../../../../identity/auth/infra/prisma/user.repository.js";
 import { ClientRepository } from "../../infra/prisma/client.repository.js";
 import { ClientValidator } from "../validators/client.validator.js";
 

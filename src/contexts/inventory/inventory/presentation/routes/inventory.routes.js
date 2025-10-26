@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { InventoryController } from '../controllers/inventory.controller.js';
-import { authMiddleware, requireRole } from '../../../../shared/infra/http/middlewares/auth.js';
+import { authMiddleware, requireRole } from '../../../../../shared/infra/http/middlewares/auth.js';
 
 const router = Router();
 

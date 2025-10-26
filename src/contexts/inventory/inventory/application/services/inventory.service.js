@@ -1,5 +1,5 @@
 import { InventoryValidator } from '../validators/inventory.validator.js';
-import { InventoryRepository } from '../../../resources/infra/prisma/inventory.repository.js';
+import { InventoryRepository } from '../../infra/prisma/inventory.repository.js';
 
 const inventoryRepository = new InventoryRepository();
 
