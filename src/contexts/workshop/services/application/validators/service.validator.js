@@ -7,7 +7,7 @@ export class ServiceValidator {
   }
 
   async validateCreatePresence(){
-    const { name , description, price, resources } = this.data;
+    const { name , description, price } = this.data;
 
     if (!name || typeof name !== 'string' || name.trim() === '') {
       this.errors.push('Nome é obrigatório e deve ser uma string não vazia.');
@@ -24,7 +24,7 @@ export class ServiceValidator {
   }
 
   async validateUpdatePresence(){
-    const { name, description, price, createdAt, updatedAt, deletedAt, resources } = this.data;
+    const { name, description, price, createdAt, updatedAt, deletedAt } = this.data;
 
     if (createdAt || updatedAt || deletedAt) {
       let fieldNames = [];
