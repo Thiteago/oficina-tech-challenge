@@ -1,17 +1,16 @@
 import { ProposalValidator } from '../validators/proposal.validator.js'
-import { ProposalRepository } from '../../infra/prisma/proposal.repository.js'
-import { ClientRepository } from '../../../client/infra/prisma/client.repository.js';
-import { ServiceOrderRepository } from '../../../service_order/infra/prisma/service_order.repository.js';
-
-const proposalRepository = new ProposalRepository();
-const clientRepository = new ClientRepository();
-const serviceOrderRepository = new ServiceOrderRepository();
 
 export class ProposalService {
-  static async create(data){
+  constructor(proposalRepository, clientRepository, serviceOrderRepository){
+    this.proposalRepository = proposalRepository;
+    this.clientRepository = clientRepository;
+    this.serviceOrderRepository = serviceOrderRepository;
+  }
+
+  async create(data){
     const validator = new ProposalValidator(
-      data, proposalRepository, clientRepository,
-      serviceOrderRepository
+      data, this.proposalRepository, this.clientRepository,
+      this.serviceOrderRepository
     );
 
     const errors = await validator.validateCreate();
@@ -19,13 +18,13 @@ export class ProposalService {
       return { errors };
     }
 
-    const proposal = await proposalRepository.create(data);
+    const proposal = await this.proposalRepository.create(data);
     return { proposal }
   }
 
-  static async get(id) {
+  async get(id) {
     const validator = new ProposalValidator(
-      {}, proposalRepository
+      {}, this.proposalRepository
     );
 
     const errors = await validator.validateGet(id);
@@ -33,19 +32,19 @@ export class ProposalService {
       return { errors };
     }
     
-    const proposal = await proposalRepository.findById(id)
+    const proposal = await this.proposalRepository.findById(id)
     return { proposal };
   }
 
-  static async list() {
-    const proposals = await proposalRepository.findAll();
+  async list() {
+    const proposals = await this.proposalRepository.findAll();
     return { proposals };
   }
 
-  static async update(id, data){
+  async update(id, data){
     const validator = new ProposalValidator(
-      data, proposalRepository, clientRepository,
-      serviceOrderRepository
+      data, this.proposalRepository, this.clientRepository,
+      this.serviceOrderRepository
     )
     const errors = await validator.validateUpdate(id);
 
@@ -53,13 +52,13 @@ export class ProposalService {
       return { errors };
     }
 
-    const proposal = await proposalRepository.update(id, data);
+    const proposal = await this.proposalRepository.update(id, data);
     return { proposal };
   }
 
-  static async updateStatus(id, data){
+  async updateStatus(id, data){
     const validator = new ProposalValidator(
-      data, proposalRepository
+      data, this.proposalRepository
     )
     const errors = await validator.validateUpdateStatus(id);
 
@@ -67,7 +66,7 @@ export class ProposalService {
       return { errors };
     }
     const { status } = data;
-    const proposal = await proposalRepository.update(id, {status});
+    const proposal = await this.proposalRepository.update(id, {status});
     return { proposal }
   }
 }

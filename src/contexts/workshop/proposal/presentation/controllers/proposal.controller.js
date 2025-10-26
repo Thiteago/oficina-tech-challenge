@@ -1,19 +1,28 @@
 import { ProposalService } from '../../application/services/proposal.service.js'
+import { ProposalRepository } from '../../infra/prisma/proposal.repository.js'
+import { ClientRepository } from '../../../client/infra/prisma/client.repository.js';
+import { ServiceOrderRepository } from '../../../service_order/infra/prisma/service_order.repository.js';
+
+const proposalRepository = new ProposalRepository();
+const clientRepository = new ClientRepository();
+const serviceOrderRepository = new ServiceOrderRepository();
+const proposalService = new ProposalService(proposalRepository, clientRepository, serviceOrderRepository);
 
 export class ProposalController {
   static async create(req, res) {
     try{
-      const { errors , proposal } = await ProposalService.create(req.body);
+      const { errors , proposal } = await proposalService.create(req.body);
       if(errors) return res.status(400).json({ error: errors });
       return res.status(201).json(proposal)
     } catch (error) {
+      console.log(error)
       return res.status(500).json({ error: 'Internal server error' });
     }
   }
 
   static async get(req, res) {
     try{
-      const { errors, proposal } = await ProposalService.get(req.params.id);
+      const { errors, proposal } = await proposalService.get(req.params.id);
       if(errors) return res.status(404).json({ error: errors });
       return res.status(200).json(proposal);
     } catch (error) {
@@ -23,7 +32,7 @@ export class ProposalController {
 
   static async list(req, res) {
     try{
-      const { proposals } = await ProposalService.list();
+      const { proposals } = await proposalService.list();
       return res.status(200).json(proposals);
     }catch (error) {
       return res.status(500).json({ error: 'Internal server error'});
@@ -32,7 +41,7 @@ export class ProposalController {
   
   static async update(req, res) {
     try {
-      const { errors, proposal } = await ProposalService.update(req.params.id, req.body);
+      const { errors, proposal } = await proposalService.update(req.params.id, req.body);
       if (errors) return res.status(400).json({ error: errors });
       return res.status(200).json(proposal);
     } catch (error) {
@@ -42,7 +51,7 @@ export class ProposalController {
 
   static async updateStatus(req, res){
     try {
-      const { errors , proposal } = await ProposalService.updateStatus(req.params.id, req.body );
+      const { errors , proposal } = await proposalService.updateStatus(req.params.id, req.body );
       if(errors) return res.status(400).json({ error: errors });
       return res.status(200).json(proposal);
     } catch (error) {
