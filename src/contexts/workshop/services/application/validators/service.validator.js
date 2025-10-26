@@ -1,36 +1,42 @@
 export class ServiceValidator {
   constructor(data, serviceRepository, resourceRepository) {
-    this.data = data;
+    this.data = data || {};
     this.serviceRepository = serviceRepository;
     this.resourceRepository = resourceRepository;
     this.errors = [];
   }
 
   async validateCreate() {
-    if (!this.data.name || typeof this.data.name !== 'string' || this.data.name.trim() === '') {
+    const { name , description, price, resources } = this.data;
+    if (!name || typeof name !== 'string' || name.trim() === '') {
       this.errors.push('Nome é obrigatório e deve ser uma string não vazia.');
     } else {
-      const existingService = await this.serviceRepository.findByName(this.data.name);
+      const existingService = await this.serviceRepository.findByName(name);
       if (existingService) {
         this.errors.push('Já existe um serviço com este nome.');
       }
     }
 
-    if (!this.data.description || typeof this.data.description !== 'string' || this.data.description.trim() === '') {
+    if (!description || typeof description !== 'string' || description.trim() === '') {
       this.errors.push('Descrição é obrigatória e deve ser uma string não vazia.');
     }
 
-    if (this.data.price == null || typeof this.data.price !== 'number' || this.data.price < 0) {
+    if (price == null || typeof price !== 'number' || price < 0) {
       this.errors.push('Preço é obrigatório e deve ser um número não negativo.');
     }
 
-    if (!this.data.resources || !Array.isArray(this.data.resources) || this.data.resources.length === 0) {
+    if (!resources || !Array.isArray(resources) || resources.length === 0) {
       this.errors.push('resources é obrigatório e deve ser um array não vazio.');
     } else {
-      for (const resourceId of this.data.resources) {
-        const resource = await this.resourceRepository.findById(resourceId);
-        if (!resource) {
-          this.errors.push(`Recurso com ID ${resourceId} não encontrado.`);
+      for (const resource of resources) {
+        if(typeof resource !== 'object') {
+          this.errors.push("Os itens de resources não seguem o formato esperado.");
+          break;
+        }
+        if(resource.quantity <= 0) this.errors.push(`A quantidade do recurso ${resource.resourceId} deve ser maior que zero`);
+        const searchedResource = await this.resourceRepository.findById(resource.resourceId);
+        if (!searchedResource) {
+          this.errors.push(`Recurso com ID ${resource.resourceId} não encontrado.`);
         }
       }
     }

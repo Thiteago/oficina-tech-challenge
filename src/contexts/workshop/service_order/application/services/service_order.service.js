@@ -4,12 +4,14 @@ import { ServiceRepository } from "../../../services/infra/prisma/service.reposi
 import { MechanicRepository } from "../../../mechanic/infra/prisma/mechanic.repository.js";
 import { VehicleRepository } from "../../../vehicle/infra/prisma/vehicle.repository.js";
 import { ClientRepository } from "../../../client/infra/prisma/client.repository.js";
+import { InventoryRepository } from "../../../../inventory/inventory/infra/prisma/inventory.repository.js";
 
 const serviceOrderRepository = new ServiceOrderRepository();
 const serviceRepository = new ServiceRepository();
 const mechanicRepository = new MechanicRepository();
 const vehicleRepository = new VehicleRepository();
 const clientRepository = new ClientRepository();
+const inventoryRepository = new InventoryRepository();
 
 export class ServiceOrderService {
   static async create(data) {
@@ -119,7 +121,11 @@ export class ServiceOrderService {
     const validator = new ServiceOrderValidator(
       { status },
       serviceOrderRepository,
-      serviceRepository
+      serviceRepository,
+      {},
+      {},
+      {},
+      inventoryRepository
     );
     const errors = await validator.validateDefineStatus(id, status);
 

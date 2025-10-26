@@ -10,11 +10,12 @@ export class ServiceRepository {
     const service = await prisma.service.create({ data });
     if (resources) {
       const createdResources = await Promise.all(
-        resources.map(resourceId =>
+        resources.map(resource =>
           prisma.serviceResources.create({
             data: {
               serviceId: service.id,
-              resourceId,
+              resourceId: resource.resourceId,
+              quantity: resource.quantity
             },
             include: { resource: true },
           })

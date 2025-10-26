@@ -25,7 +25,7 @@ const options = {
     ],
   },
 
-  apis: ['./src/modules/**/presentation/routes/docs/*.js'],
+  apis: ['./src/contexts/**/presentation/routes/docs/*.js'],
 
 };
 
