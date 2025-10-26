@@ -56,7 +56,6 @@ export class ResourceService {
     }
 
     await resourceRepository.softDelete(id);
-    return;
   }
 
   static async restore(id){
