@@ -9,4 +9,8 @@ export class StockTransaction {
     this.deletedAt = deletedAt;
     this.items = items;
   }
+
+  isValid(){
+    return this.items.length > 0
+  }
 }
