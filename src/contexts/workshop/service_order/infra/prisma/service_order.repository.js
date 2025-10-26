@@ -33,7 +33,7 @@ export class ServiceOrderRepository {
         const proposalData = {
           title: `Serviço para ${serviceOrder.vehicleId}`,
           description: '',
-          totalAmount: totalAmount > 0 ? totalAmount : 0,
+          totalAmount: Math.max(totalAmount, 0),
           serviceOrder: { connect: { id: serviceOrder.id}},
           client: { connect: { id: serviceOrder.vehicle.clientId } }
         }
