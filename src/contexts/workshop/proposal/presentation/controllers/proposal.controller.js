@@ -15,6 +15,7 @@ export class ProposalController {
       if(errors) return res.status(400).json({ error: errors });
       return res.status(201).json(proposal)
     } catch (error) {
+      console.error(error)
       return res.status(500).json({ error: 'Internal server error' });
     }
   }
@@ -25,6 +26,7 @@ export class ProposalController {
       if(errors) return res.status(404).json({ error: errors });
       return res.status(200).json(proposal);
     } catch (error) {
+      console.error(error)
       return res.status(500).json({ error: 'Internal server error' })
     }
   }
@@ -34,6 +36,7 @@ export class ProposalController {
       const { proposals } = await proposalService.list();
       return res.status(200).json(proposals);
     }catch (error) {
+      console.error(error)
       return res.status(500).json({ error: 'Internal server error'});
     }
   }
@@ -44,6 +47,7 @@ export class ProposalController {
       if (errors) return res.status(400).json({ error: errors });
       return res.status(200).json(proposal);
     } catch (error) {
+      console.error(error)
       return res.status(500).json({ error: 'Internal server error' });
     }
   }
@@ -54,6 +58,7 @@ export class ProposalController {
       if(errors) return res.status(400).json({ error: errors });
       return res.status(200).json(proposal);
     } catch (error) {
+      console.error(error)
       return res.status(500).json({ error: 'Internal server error'});
     }
   }

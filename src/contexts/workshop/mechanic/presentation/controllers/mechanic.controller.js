@@ -7,6 +7,7 @@ export class MechanicController {
       if (errors) return res.status(400).json({ error: errors });
       return res.status(201).json(mechanic);
     } catch (error) {
+      console.error(error)
       return res.status(500).json({ error: 'Internal server error' });
     }
   }
@@ -17,6 +18,7 @@ export class MechanicController {
       if (errors) return res.status(404).json({ error: errors });
       return res.status(200).json(mechanic);
     } catch (error) {
+      console.error(error)
       return res.status(500).json({ error: 'Internal server error' });
     }
   }
@@ -26,6 +28,7 @@ export class MechanicController {
       const { mechanics } = await MechanicService.list();
       return res.status(200).json(mechanics);
     } catch (error) {
+      console.error(error)
       return res.status(500).json({ error: 'Internal server error' });
     }
   }
@@ -36,6 +39,7 @@ export class MechanicController {
       if (errors) return res.status(400).json({ error: errors });
       return res.status(200).json(mechanic);
     } catch (error) {
+      console.error(error)
       return res.status(500).json({ error: 'Internal server error' });
     }
   }
@@ -46,6 +50,7 @@ export class MechanicController {
       if (errors) return res.status(400).json({ error: errors });
       res.status(200).json(mechanic);
     } catch (error) {
+      console.error(error)
       return res.status(500).json({ error: 'Internal server error' });
     }
   }
@@ -56,6 +61,7 @@ export class MechanicController {
       if (errors) return res.status(400).json({ error: errors });
       return res.sendStatus(204);
     } catch (error) {
+      console.error(error)
       return res.status(500).json({ error: 'Internal server error' });
     }
   }

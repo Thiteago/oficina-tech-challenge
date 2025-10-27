@@ -7,4 +7,8 @@ export class Inventory {
     this.createdAt = createdAt;
     this.updatedAt = updatedAt;
   }
+
+  haveStock(){
+    return this.quantity > 0
+  }
 }

@@ -9,23 +9,15 @@ export class ResourceValidator {
     const { name, description, price } = this.data || {};
 
     if (validatePresence) {
-      if (!name) this.errors.push("Nome é obrigatório");
-      if (!description) this.errors.push("Descrição é obrigatória");
+      if (!name || name.trim() === "") this.errors.push("Nome é obrigatório");
+      if (!description || description.trim() === "") this.errors.push("Descrição é obrigatória");
       if (price == null || price < 0) this.errors.push("Preço é inválido");
     }
     if (price && !Number.isFinite(price)) this.errors.push("Preço deve ser um número");
 
-    if (name != undefined && name.trim() === "") {
-      this.errors.push("Nome não pode ser vazio");
-    }
-
     if (name) {
       const existingName = await this.resourceRepository.findByName(name);
       if (existingName) this.errors.push("Nome já existe");
-    }
-
-    if (description !== undefined && description.trim() === "") {
-      this.errors.push("Descrição não pode ser vazia");
     }
 
     if(price !== undefined && (typeof price !== 'number' || price < 0)) {

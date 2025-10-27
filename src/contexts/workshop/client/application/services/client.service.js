@@ -15,6 +15,7 @@ export class ClientService{
       const client = await clientRepository.findById(clientId);
       return { client };
     }catch (error) {
+      console.error(error)
       return { errors: [{ error: "Internal server error" }] };
     }
   }
@@ -33,6 +34,7 @@ export class ClientService{
       const newClient = await clientRepository.create(dataForm);
       return { client: newClient };
     }catch (error) {
+      console.error(error)
       return { errors: [{ error: "Internal server error" }] };
     }
   }
@@ -46,6 +48,7 @@ export class ClientService{
       const updatedClient = await clientRepository.update(clientId, dataForm);
       return { client: updatedClient };
     }catch (error) {
+      console.error(error)
       return { errors: [{ error: "Internal server error" }] };
     }
   }
@@ -62,6 +65,7 @@ export class ClientService{
       
       return { client: clientRestored };
     }catch (error) {
+      console.error(error)
       return { errors: [{ error: "Internal server error" }] };
     }
   }
@@ -76,6 +80,7 @@ export class ClientService{
       await userRepository.softDelete(client.userId);
       return {};
     }catch (error) {
+      console.error(error)
       return { errors: [{ error: "Internal server error" }] };
     }
   }
@@ -90,6 +95,7 @@ export class ClientService{
       if(!client) return { errors: [{ error: "Client not found" }]};
       return { client };
     }catch (error) {
+      console.error(error)
       return { errors: [{ error: "Internal server error" }] };
     }
   }

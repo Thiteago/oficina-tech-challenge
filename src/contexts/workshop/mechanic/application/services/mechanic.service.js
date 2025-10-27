@@ -54,7 +54,7 @@ export class MechanicService {
     if (errors.length > 0) return { errors };
 
     const mechanic = await mechanicRepository.restore(id);
-    const user = await userRepository.update(mechanic.userId, { status: 'ACTIVE' });
+    await userRepository.update(mechanic.userId, { status: 'ACTIVE' });
     return { mechanic };
   }
 

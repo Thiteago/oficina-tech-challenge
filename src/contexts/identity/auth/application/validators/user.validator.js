@@ -38,10 +38,11 @@ export class UserValidator {
 
   async validateCreate(ignoreFields = []) {
     await this.validateBase(ignoreFields);
+    if(this.errors.length > 0) return this.errors;
 
     const { email, role, name, password } = this.data;
 
-    if (email && !ignoreFields.includes("email")) {
+    if (!ignoreFields.includes("email")) {
       try {
         const emailInstance = new Email(email);
         const existingUser = await this.userRepository.findByEmail(emailInstance.value);
@@ -51,7 +52,7 @@ export class UserValidator {
       }
     }
 
-    if (role && !ignoreFields.includes("role")) {
+    if (!ignoreFields.includes("role")) {
       try {
         new Role(role);
       } catch (err) {
@@ -59,7 +60,7 @@ export class UserValidator {
       }
     }
 
-    if (name && !ignoreFields.includes("name")) {
+    if (!ignoreFields.includes("name")) {
       try {
         new Name(name);
       } catch (err) {
@@ -67,7 +68,7 @@ export class UserValidator {
       }
     }
 
-    if (password && (password.length < 6 || password.length > 50)) {
+    if (password.length < 6 || password.length > 50) {
       this.errors.push("Senha deve ter entre 6 e 50 caracteres");
     }
 
@@ -84,40 +85,29 @@ export class UserValidator {
         return this.errors;
       }
 
-      if (email) {
-        try {
-          const emailVO = new Email(email);
-          if (emailVO.value !== user.email) {
-            const existingUser = await this.userRepository.findByEmail(emailVO.value);
-            if (existingUser) this.errors.push("E-mail já está em uso");
-          }
-        } catch (err) {
-          this.errors.push(err.message);
-        }
-      }
-
-      if (role) {
-        try {
-          new Role(role);
-        } catch (err) {
-          this.errors.push(err.message);
-        }
-      }
-
-      if (name) {
-        try {
-          new Name(name);
-        } catch (err) {
-          this.errors.push(err.message);
-        }
-      }
+      if (email) { validateEmail(email) }
+      if (role) { new Role(role); }
+      if (name) { new Name(name); }
 
       if (password && (password.length < 6 || password.length > 50)) {
         this.errors.push("Senha deve ter entre 6 e 50 caracteres");
       }
     } catch (error) {
+      console.error(error)
       this.errors.push("Erro ao validar dados do usuário");
     }
     return this.errors;
+  }
+
+  async validateEmail(email){
+    try {
+      const emailVO = new Email(email);
+      if (emailVO.value !== user.email) {
+        const existingUser = await this.userRepository.findByEmail(emailVO.value);
+        if (existingUser) this.errors.push("E-mail já está em uso");
+      }
+    } catch (err) {
+      this.errors.push(err.message);
+    }
   }
 }

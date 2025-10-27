@@ -78,7 +78,5 @@ export class StockTransactionService {
         }
       }
     }
-
-    return;
   }
 }

@@ -6,15 +6,11 @@ export class ServiceValidator {
     this.errors = [];
   }
 
-  async validateCreate() {
-    const { name , description, price, resources } = this.data;
+  async validateCreatePresence(){
+    const { name , description, price } = this.data;
+
     if (!name || typeof name !== 'string' || name.trim() === '') {
       this.errors.push('Nome é obrigatório e deve ser uma string não vazia.');
-    } else {
-      const existingService = await this.serviceRepository.findByName(name);
-      if (existingService) {
-        this.errors.push('Já existe um serviço com este nome.');
-      }
     }
 
     if (!description || typeof description !== 'string' || description.trim() === '') {
@@ -23,6 +19,44 @@ export class ServiceValidator {
 
     if (price == null || typeof price !== 'number' || price < 0) {
       this.errors.push('Preço é obrigatório e deve ser um número não negativo.');
+    }
+
+  }
+
+  async validateUpdatePresence(){
+    const { name, description, price, createdAt, updatedAt, deletedAt } = this.data;
+
+    if (createdAt || updatedAt || deletedAt) {
+      let fieldNames = [];
+      if (createdAt) fieldNames.push('createdAt');
+      if (updatedAt) fieldNames.push('updatedAt');
+      if (deletedAt) fieldNames.push('deletedAt');
+      this.errors.push(`Não é possível alterar o ${fieldNames.join(', ')} do serviço.`);
+    }
+
+    if(name && (typeof name !== 'string' || name.trim() === '')){
+      this.errors.push('Nome deve ser uma string não vazia.');
+    }
+
+    if (description && (typeof description !== 'string' || description.trim() === '')) {
+      this.errors.push('Descrição deve ser uma string não vazia.');
+    }
+
+    if (price != null && (typeof price !== 'number' || price < 0)) {
+      this.errors.push('Preço deve ser um número não negativo.');
+    }
+
+    return this.errors;
+  }
+
+  async validateCreate() {
+    this.validateCreatePresence();
+    if(this.errors.length > 0) return this.errors;
+    const { name, resources } = this.data;
+    
+    const existingService = await this.serviceRepository.findByName(name);
+    if (existingService) {
+      this.errors.push('Já existe um serviço com este nome.');
     }
 
     if (!resources || !Array.isArray(resources) || resources.length === 0) {
@@ -45,11 +79,10 @@ export class ServiceValidator {
   }
 
   async validateUpdate(id) {
-    const { name, description, price, createdAt, updatedAt, deletedAt, resources } = this.data;
-
-    if (createdAt || updatedAt || deletedAt) {
-      this.errors.push(`Não é possível alterar o ${createdAt ? 'createdAt' : updatedAt ? 'updatedAt' : 'deletedAt'} do serviço`);
-    }
+    this.validateUpdatePresence();
+    if(this.errors.length > 0) return this.errors;
+    const { name, resources } = this.data;
+    let existingService;
 
     const service = await this.serviceRepository.findById(id);
     if (!service) {
@@ -57,23 +90,9 @@ export class ServiceValidator {
       return this.errors;
     }
 
-    if (name) {
-      if (typeof name !== 'string' || name.trim() === '') {
-        this.errors.push('Nome deve ser uma string não vazia.');
-      } else {
-        const existingService = await this.serviceRepository.findByName(name);
-        if (existingService && existingService.id !== id) {
-          this.errors.push('Já existe um serviço com este nome.');
-        }
-      }
-    }
-
-    if (description && (typeof description !== 'string' || description.trim() === '')) {
-      this.errors.push('Descrição deve ser uma string não vazia.');
-    }
-
-    if (price != null && (typeof price !== 'number' || price < 0)) {
-      this.errors.push('Preço deve ser um número não negativo.');
+    if (name) existingService = await this.serviceRepository.findByName(name);
+    if (existingService && existingService.id !== id) {
+      this.errors.push('Já existe um serviço com este nome.');
     }
 
     if (resources) {

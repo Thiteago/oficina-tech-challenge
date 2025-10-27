@@ -11,4 +11,8 @@ export class Proposal{
     this.clientId = clientId;
     this.serviceOrders = serviceOrders;
   }
+
+  isFinished(){
+    return this.status == 'ACCEPTED' || this.status == 'REFUSED'
+  }
 }

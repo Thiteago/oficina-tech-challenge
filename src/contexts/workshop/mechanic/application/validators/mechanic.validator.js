@@ -7,16 +7,23 @@ export class MechanicValidator {
 
   async validateUpdate(id) {
     const { userId, createdAt, updatedAt, deletedAt } = this.data;
+
     if (userId || createdAt || updatedAt || deletedAt) {
-      this.errors.push(`Não é possível alterar o ${userId ? 'userId' : createdAt ? 'createdAt' : updatedAt ? 'updatedAt' : 'deletedAt'} do mecânico`);
+      let fieldName = null;
+
+      if (userId) fieldName = 'userId';
+      else if (createdAt) fieldName = 'createdAt';
+      else if (updatedAt) fieldName = 'updatedAt';
+      else fieldName = 'deletedAt';
+
+      this.errors.push(`Não é possível alterar o ${fieldName} do mecânico`);
     }
 
     const mechanic = await this.mechanicRepository.findById(id);
     if (!mechanic) {
       this.errors.push('Mecânico não encontrado');
-      return this.errors;
     }
-    
+
     return this.errors;
   }
 

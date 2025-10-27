@@ -59,6 +59,5 @@ export class VehicleService {
       return { errors };
     }
     await vehicleRepository.softDelete(id);
-    return;
   }
 }

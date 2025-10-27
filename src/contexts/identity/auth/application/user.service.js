@@ -18,6 +18,7 @@ export class UserService {
       const user = result.data;
       return { status: 200, data: user };
     } catch (error) {
+      console.error(error)
       this.errors.push({ status: 500, error: "Internal server error" })
       return this.errors;
     }
@@ -41,6 +42,7 @@ export class UserService {
       
       return { status: 200, data: user };
     }catch (error) {
+      console.error(error)
       this.errors.push({ status: 500, error: "Internal server error" })
       return this.errors;
     }
@@ -58,6 +60,7 @@ export class UserService {
       const updatedUser = await this.userRepository.update(userId, dataForm);
       return { status: 200, data: updatedUser };
     }catch (error) {
+      console.error(error)
       this.errors.push({ status: 500, error: "Internal server error" });
       return this.errors;
     }
@@ -75,6 +78,7 @@ export class UserService {
       await this.userRepository.update(userId, { status: "INACTIVE" });
       return { status: 204 };
     }catch (error) {
+      console.error(error)
       this.errors.push({ status: 500, error: "Internal server error" });
       return this.errors;
     }
@@ -88,6 +92,7 @@ export class UserService {
 
       return { status: 200, data: user };
     } catch (error) {
+      console.error(error)
       return { status: 500, error: "Internal server error" };
     }
   }
