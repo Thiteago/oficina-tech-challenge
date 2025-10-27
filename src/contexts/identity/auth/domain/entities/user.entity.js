@@ -9,4 +9,8 @@ export class User {
     this.updatedAt = updatedAt;
     this.status = status
   }
+
+  isActive() {
+    return this.status === 'ACTIVE';
+  }
 }

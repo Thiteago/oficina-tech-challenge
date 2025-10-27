@@ -43,6 +43,7 @@ export class UserRepository {
         const user = await this.findById(decoded.id);
         return user ? new User(user) : null;
       } catch (error) {
+        console.error(error)
         return null;
       }
     }

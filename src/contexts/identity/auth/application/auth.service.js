@@ -25,6 +25,7 @@ class AuthService {
       
       return { status: 200, data: { token, refreshToken, user } };
     } catch (error) {
+      console.error(error)
       return { status: 500, error: "Internal server error" };
     }
   }
@@ -42,9 +43,10 @@ class AuthService {
 
       return { status: 201, data: { token, refreshToken, user } };
     } catch (error) {
-      if (error.message && error.message.status){
+      if (error?.message){
         return { status: error.message.status, error: error.message.error };
       } 
+      console.error(error)
       return { status: 500, error: "Internal server error" };
     }
   }
@@ -64,6 +66,7 @@ class AuthService {
       
       return { status: 201, data: { token, refreshToken } };
     } catch (error) {
+      console.error(error)
       return { status: 500, error: "Internal server error" };
     }
   }

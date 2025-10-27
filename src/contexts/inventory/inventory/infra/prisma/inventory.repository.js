@@ -1,10 +1,14 @@
-import prisma from "../../../../shared/infra/database/prisma.js"
+import prisma from "../../../../../shared/infra/database/prisma.js"
 import { Inventory } from "../../../inventory/domain/entities/inventory.entity.js";
 
 export class InventoryRepository {
   async findAll() {
     const inventories = await prisma.inventory.findMany({include: { resource: true } });
     return inventories.map(inventory => new Inventory(inventory)) || [];
+  }
+
+  async findManyByCondition(condition){
+    return await prisma.inventory.findMany(condition);
   }
 
   async findById(id) {

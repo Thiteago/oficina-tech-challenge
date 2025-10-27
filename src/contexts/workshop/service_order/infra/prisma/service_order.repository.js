@@ -1,4 +1,4 @@
-import prisma from "../../../../shared/infra/database/prisma.js";
+import prisma from "../../../../../shared/infra/database/prisma.js";
 import { ServiceOrder } from "../../domain/entities/service_order.entity.js";
 import { ProposalRepository } from '../../../proposal/infra/prisma/proposal.repository.js'
 
@@ -33,7 +33,7 @@ export class ServiceOrderRepository {
         const proposalData = {
           title: `Serviço para ${serviceOrder.vehicleId}`,
           description: '',
-          totalAmount: totalAmount > 0 ? totalAmount : 0,
+          totalAmount: Math.max(totalAmount, 0),
           serviceOrder: { connect: { id: serviceOrder.id}},
           client: { connect: { id: serviceOrder.vehicle.clientId } }
         }
@@ -49,7 +49,7 @@ export class ServiceOrderRepository {
   async findById(id) {
     const serviceOrder = await prisma.service_Order.findUnique({
       where: { id },
-      include: { services: { include: { service: true } }, proposal: true },
+      include: { services: { include: { service: { include: { serviceResources: true } } } }, vehicle: true, proposal: true },
     });
     return serviceOrder ? new ServiceOrder(serviceOrder) : null;
   }
@@ -127,6 +127,52 @@ export class ServiceOrderRepository {
   }
 
   async defineStatus(id, status) {
+    if(status == 'FINISHED'){
+      const actualServiceOrder = await prisma.service_Order.findUnique({
+        where: { id },
+        include: {
+          services: {
+            include: {
+              service: {
+                include: {
+                  serviceResources: true
+                }
+              }
+            }
+          }
+        }
+      });
+
+      const resourceMap = {};
+      for (const serviceOrderObject of actualServiceOrder.services) {
+        for (const serviceResource of serviceOrderObject.service.serviceResources) {
+          if(!resourceMap[serviceResource.resourceId]) resourceMap[serviceResource.resourceId] = 0;
+          resourceMap[serviceResource.resourceId] += serviceResource.quantity;
+        }
+      }
+
+
+      await prisma.stockTransaction.create({
+        data: {
+          items: {
+            create: Object.entries(resourceMap).map(([resourceId, quantity]) => ({
+              resourceId,
+              quantity,
+              type: 'OUT'
+            }))
+          }
+        },
+        include: { items: true }
+      });
+
+      for(const [resourceId, quantity] of Object.entries(resourceMap)) {
+        await prisma.inventory.update({
+          where: { resourceId },
+          data: { quantity: { decrement: quantity } }
+        });
+      }
+    }
+
     const serviceOrder = await prisma.service_Order.update({
       where: { id },
       data: { status },

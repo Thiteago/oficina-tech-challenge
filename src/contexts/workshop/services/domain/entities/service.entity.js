@@ -10,4 +10,8 @@ export class Service {
     this.serviceOrders = serviceOrders || [];
     this.serviceResources = serviceResources || [];
   }
+
+  isActive(){
+    return this.deletedAt == undefined || this.deletedAt == null;
+  }
 }

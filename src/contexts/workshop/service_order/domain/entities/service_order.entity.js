@@ -1,3 +1,5 @@
+import { finishedStatuses } from "../constants/service_order.constants";
+
 export class ServiceOrder{
   constructor({ id, description, status, createdAt, updatedAt, deletedAt, proposal, services, mechanic, vehicle }) {
     this.id = id;
@@ -10,5 +12,9 @@ export class ServiceOrder{
     this.services = services || [];
     this.mechanic = mechanic;
     this.vehicle = vehicle;
+  }
+
+  isFinished(){
+    return finishedStatuses.includes(this.status);
   }
 }

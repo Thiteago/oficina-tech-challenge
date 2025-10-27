@@ -8,4 +8,8 @@ export class Mechanic {
     this.deletedAt = deletedAt;
     this.serviceOrders = serviceOrders || [];
   }
+
+  isActive(){
+    return this.deletedAt == undefined || this.deletedAt == null;
+  }
 }

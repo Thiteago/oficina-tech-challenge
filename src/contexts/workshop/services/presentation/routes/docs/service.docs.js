@@ -12,29 +12,35 @@
  *     summary: Create a new service
  *     tags: [Services]
  *     security:
- *      - bearerAuth: []
+ *       - bearerAuth: []
  *     requestBody:
- *      required: true
- *      content:
- *       application/json:
- *         schema:
- *           type: object
- *           properties:
- *             name:
- *               type: string
- *             description:
- *               type: string
- *             price:
- *               type: number
- *             resources:
- *               type: array
- *               items:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               name:
  *                 type: string
- *         example:
- *           name: "Service 1"
- *           description: "Description for Service 1"
- *           price: 100.0
- *           resources: ["Resource 1", "Resource 2"]
+ *                 example: "Troca de óleo do fusca 93"
+ *               description:
+ *                 type: string
+ *                 example: "Ato de realizar a troca do fusca"
+ *               price:
+ *                 type: number
+ *                 example: 34.32
+ *               resources:
+ *                 type: array
+ *                 items:
+ *                   type: object
+ *                   properties:
+ *                     resourceId:
+ *                       type: string
+ *                       format: uuid
+ *                       example: "2e3f42e7-2f8f-47a5-b14d-dd0664fe9173"
+ *                     quantity:
+ *                       type: integer
+ *                       example: 1
  *     responses:
  *       201:
  *         description: Service created successfully.

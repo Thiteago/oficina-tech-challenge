@@ -8,4 +8,8 @@ export class Resource {
     this.updatedAt = updatedAt;
     this.deletedAt = deletedAt;
   }
+
+  isActive(){
+    return this.deletedAt == undefined || this.deletedAt == null;
+  }
 }

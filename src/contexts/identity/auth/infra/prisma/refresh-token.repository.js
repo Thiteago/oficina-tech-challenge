@@ -1,5 +1,5 @@
-import prisma from "../../../../shared/infra/database/prisma.js";
-import { generateToken } from "../../../../shared/auth/jwt.service.js";
+import prisma from "../../../../../shared/infra/database/prisma.js";
+import { generateToken } from "../../../../../shared/auth/jwt.service.js";
 
 export class RefreshTokenRepository {
   async findByToken(token) {

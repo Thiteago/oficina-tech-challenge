@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { VehicleController } from "../controllers/vehicle.controller.js";
-import { authMiddleware } from "../../../../shared/infra/http/middlewares/auth.js";
+import { authMiddleware } from "../../../../../shared/infra/http/middlewares/auth.js";
 
 const router = Router();
 
