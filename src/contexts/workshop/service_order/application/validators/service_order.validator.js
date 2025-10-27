@@ -20,7 +20,7 @@ export class ServiceOrderValidator {
 
     if(!services && (!Array.isArray(services) || services.length === 0)){
       this.errors.push('services deve ser um array não vazio.');
-    }else{
+    }else if(!services){
       this.errors.push('services é obrigatório e deve ser um array não vazio.');
     }
 

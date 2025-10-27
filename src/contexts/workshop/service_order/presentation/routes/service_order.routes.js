@@ -58,5 +58,11 @@ router.get(
   requireRole(['ADMIN', 'MECHANIC', 'CLIENT']),
   (req, res) => ServiceOrderController.listByClient(req, res)
 )
+router.get(
+  '/details/average_execution',
+  authMiddleware,
+  requireRole(['ADMIN']),
+  (req, res) => ServiceOrderController.averageExecution(req,res)
+)
 
 export default router;
