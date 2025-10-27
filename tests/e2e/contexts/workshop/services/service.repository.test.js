@@ -21,18 +21,21 @@ describe('ServiceRepository', () => {
   let mockPrisma;
 
   beforeEach(() => {
+    jest.clearAllMocks();
     serviceRepository = new ServiceRepository();
     mockPrisma = prisma;
-    jest.clearAllMocks();
   });
 
   describe('create', () => {
-    it('deve criar um serviço com recursos', async () => {
+    it('deve criar um serviço com recursos (nova estrutura)', async () => {
       const mockData = {
         name: 'Troca de Óleo',
         description: 'Troca de óleo do motor',
         price: 150.50,
-        resources: [1, 2],
+        resources: [
+          { resourceId: 1, quantity: 2 },
+          { resourceId: 2, quantity: 1 }
+        ],
       };
 
       const mockCreatedService = {
@@ -52,44 +55,123 @@ describe('ServiceRepository', () => {
           id: 1, 
           serviceId: 1, 
           resourceId: 1, 
+          quantity: 2,
           resource: { id: 1, name: 'Óleo' } 
         },
         { 
           id: 2, 
           serviceId: 1, 
           resourceId: 2, 
+          quantity: 1,
           resource: { id: 2, name: 'Filtro' } 
         },
       ];
 
       mockPrisma.service.create.mockResolvedValue(mockCreatedService);
-      mockPrisma.serviceResources.create
+      
+      const mockServiceResourcesCreate = jest.fn()
         .mockResolvedValueOnce(mockCreatedResources[0])
         .mockResolvedValueOnce(mockCreatedResources[1]);
+      mockPrisma.serviceResources.create = mockServiceResourcesCreate;
 
       const result = await serviceRepository.create(mockData);
 
       const { resources, ...serviceData } = mockData;
       expect(mockPrisma.service.create).toHaveBeenCalledWith({ data: serviceData });
-
-      expect(mockPrisma.serviceResources.create).toHaveBeenCalledTimes(2);
-      expect(mockPrisma.serviceResources.create).toHaveBeenCalledWith({
+      expect(mockServiceResourcesCreate).toHaveBeenCalledTimes(2);
+      expect(mockServiceResourcesCreate.mock.calls[0][0]).toEqual({
         data: {
           serviceId: 1,
           resourceId: 1,
+          quantity: 2
         },
         include: { resource: true },
       });
-      expect(mockPrisma.serviceResources.create).toHaveBeenCalledWith({
+      
+      expect(mockServiceResourcesCreate.mock.calls[1][0]).toEqual({
         data: {
           serviceId: 1,
           resourceId: 2,
+          quantity: 1
         },
         include: { resource: true },
       });
 
       expect(result).toBeInstanceOf(Service);
       expect(result.serviceResources).toEqual(mockCreatedResources);
+    });
+
+    it('deve criar um serviço com recursos que não têm quantidade (deve usar valor padrão)', async () => {
+      const mockData = {
+        name: 'Serviço Simples',
+        description: 'Descrição do serviço',
+        price: 100.00,
+        resources: [
+          { resourceId: 1 },
+          { resourceId: 2, quantity: 0 }
+        ],
+      };
+
+      const mockCreatedService = {
+        id: 1,
+        name: 'Serviço Simples',
+        description: 'Descrição do serviço',
+        price: 100.00,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+        deletedAt: null,
+        serviceResources: [],
+        serviceOrders: [],
+      };
+
+      const mockCreatedResources = [
+        { 
+          id: 1, 
+          serviceId: 1, 
+          resourceId: 1, 
+          quantity: null,
+          resource: { id: 1, name: 'Recurso 1' } 
+        },
+        { 
+          id: 2, 
+          serviceId: 1, 
+          resourceId: 2, 
+          quantity: 0,
+          resource: { id: 2, name: 'Recurso 2' } 
+        },
+      ];
+
+      mockPrisma.service.create.mockResolvedValue(mockCreatedService);
+      
+      const mockServiceResourcesCreate = jest.fn()
+        .mockResolvedValueOnce(mockCreatedResources[0])
+        .mockResolvedValueOnce(mockCreatedResources[1]);
+      mockPrisma.serviceResources.create = mockServiceResourcesCreate;
+
+      const result = await serviceRepository.create(mockData);
+
+      const { resources, ...serviceData } = mockData;
+      expect(mockPrisma.service.create).toHaveBeenCalledWith({ data: serviceData });
+      expect(mockServiceResourcesCreate).toHaveBeenCalledTimes(2);
+      expect(mockServiceResourcesCreate.mock.calls[0][0]).toEqual({
+        data: {
+          serviceId: 1,
+          resourceId: 1,
+          quantity: undefined
+        },
+        include: { resource: true },
+      });
+      
+      expect(mockServiceResourcesCreate.mock.calls[1][0]).toEqual({
+        data: {
+          serviceId: 1,
+          resourceId: 2,
+          quantity: 0
+        },
+        include: { resource: true },
+      });
+
+      expect(result).toBeInstanceOf(Service);
     });
 
     it('deve lidar com erro ao criar serviço', async () => {
@@ -101,6 +183,88 @@ describe('ServiceRepository', () => {
       mockPrisma.service.create.mockRejectedValue(new Error('Erro de banco de dados'));
 
       await expect(serviceRepository.create(mockData)).rejects.toThrow('Erro de banco de dados');
+    });
+
+    it('deve retornar o serviço sem recursos quando não há resources no array', async () => {
+      const mockData = {
+        name: 'Serviço sem Recursos',
+        description: 'Descrição',
+        price: 50.00,
+        resources: [],
+      };
+
+      const mockCreatedService = {
+        id: 1,
+        name: 'Serviço sem Recursos',
+        description: 'Descrição',
+        price: 50.00,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+        deletedAt: null,
+        serviceResources: [],
+        serviceOrders: [],
+      };
+
+      mockPrisma.service.create.mockResolvedValue(mockCreatedService);
+
+      const result = await serviceRepository.create(mockData);
+
+      const { resources, ...serviceData } = mockData;
+      expect(mockPrisma.service.create).toHaveBeenCalledWith({ data: serviceData });
+      
+      expect(mockPrisma.serviceResources.create).not.toHaveBeenCalled();
+      
+      expect(result).toBeInstanceOf(Service);
+      expect(result.serviceResources).toEqual([]);
+    });
+
+    it('deve retornar o serviço sem recursos quando resources é undefined', async () => {
+      const mockData = {
+        name: 'Serviço sem Recursos',
+        description: 'Descrição',
+        price: 50.00,
+      };
+
+      const mockCreatedService = {
+        id: 1,
+        name: 'Serviço sem Recursos',
+        description: 'Descrição',
+        price: 50.00,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+        deletedAt: null,
+        serviceResources: [],
+        serviceOrders: [],
+      };
+
+      mockPrisma.service.create.mockResolvedValue(mockCreatedService);
+
+      const result = await serviceRepository.create(mockData);
+
+      expect(mockPrisma.service.create).toHaveBeenCalledWith({ data: mockData });
+      expect(mockPrisma.serviceResources.create).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('Service Entity isActive', () => {
+    it('deve retornar true quando deletedAt é undefined', () => {
+      const service = new Service({ id: 1, name: 'Serviço Ativo' });
+      expect(service.isActive()).toBe(true);
+    });
+
+    it('deve retornar true quando deletedAt é null', () => {
+      const service = new Service({ id: 1, name: 'Serviço Ativo', deletedAt: null });
+      expect(service.isActive()).toBe(true);
+    });
+
+    it('deve retornar false quando deletedAt é uma data', () => {
+      const service = new Service({ id: 1, name: 'Serviço Inativo', deletedAt: new Date() });
+      expect(service.isActive()).toBe(false);
+    });
+
+    it('deve retornar true quando deletedAt não está definido no objeto', () => {
+      const service = new Service({ id: 1, name: 'Serviço Ativo' });
+      expect(service.isActive()).toBe(true);
     });
   });
 
