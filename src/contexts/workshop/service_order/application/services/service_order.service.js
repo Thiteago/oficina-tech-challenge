@@ -117,6 +117,7 @@ export class ServiceOrderService {
     }
     return { serviceOrder };
   }
+
   static async defineStatus(id, status) {
     const validator = new ServiceOrderValidator(
       { status },
@@ -160,5 +161,28 @@ export class ServiceOrderService {
       return { errors: ["Nenhuma ordem de serviço encontrada para este cliente"] };
     }
     return { serviceOrders };
+  }
+
+  static async averageExecution(){
+    const serviceOrders = await serviceOrderRepository.past30days();
+
+    const finishedDurations = serviceOrders
+      .map(order => {
+        const finishedStatus = order.status
+          ?.filter(s => s.status === 'FINISHED')
+          ?.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))[0];
+        if (!finishedStatus) return null;
+
+        const createdAt = new Date(order.createdAt);
+        const finishedAt = new Date(finishedStatus.createdAt);
+        const durationMs = finishedAt - createdAt;
+        return durationMs / (1000 * 60 * 60);
+      })
+      .filter(Boolean);
+    if (finishedDurations.length === 0) return 0;
+
+    const averageTime = finishedDurations.reduce((acc, cur) => acc + cur, 0) / finishedDurations.length;
+    
+    return `${averageTime.toFixed(2)} hora(s) em média nos últimos 30 dias.`;
   }
 }

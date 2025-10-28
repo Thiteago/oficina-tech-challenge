@@ -12,6 +12,12 @@ export class ServiceOrderRepository {
     if (createProposal) delete data.createProposal;
 
     const serviceOrder = await prisma.service_Order.create({ data, include: {vehicle: true} });
+    const status = await prisma.service_Order_Status_History.create({
+      data: {
+        serviceOrderId: serviceOrder.id,
+        status: "RECEIVED"
+      }
+    })
 
     if (services) {
       const createdServices = await Promise.all(
@@ -35,29 +41,33 @@ export class ServiceOrderRepository {
           title: `Serviço para ${serviceOrder.vehicleId}`,
           description: '',
           totalAmount: Math.max(totalAmount, 0),
-          serviceOrder: { connect: { id: serviceOrder.id}},
-          client: { connect: { id: serviceOrder.vehicle.clientId } }
+          serviceOrders: {
+            connect: [{ id: serviceOrder.id }]
+          },
+          client: {
+            connect: { id: serviceOrder.vehicle.clientId }
+          }
         }
-        const proposal = await this.proposalRepository.create(proposalData)
+        const proposal = await this.proposalRepository.createByCondition(proposalData)
         serviceOrder.proposal = proposal
       }
 
-      return new ServiceOrder({ ...serviceOrder, services: createdServices });
+      return new ServiceOrder({ ...serviceOrder, services: createdServices, status });
     }
-    return new ServiceOrder(serviceOrder);
+    return new ServiceOrder(serviceOrder, status);
   }
 
   async findById(id) {
     const serviceOrder = await prisma.service_Order.findUnique({
       where: { id },
-      include: { services: { include: { service: { include: { serviceResources: true } } } }, vehicle: true, proposal: true },
+      include: { services: { include: { service: { include: { serviceResources: true } } } }, vehicle: true, proposal: true, status: true },
     });
     return serviceOrder ? new ServiceOrder(serviceOrder) : null;
   }
 
   async findAll() {
     const serviceOrders = await prisma.service_Order.findMany({
-      include: { services: { include: { service: true } }, vehicle: true, proposal: true },
+      include: { services: { include: { service: true } }, vehicle: true, proposal: true, status: true },
     });
     return serviceOrders.map(so => new ServiceOrder(so)) || [];
   }
@@ -97,7 +107,7 @@ export class ServiceOrderRepository {
     const serviceOrder = await prisma.service_Order.update({
       where: { id },
       data,
-      include: { services: { include: { service: true } }, vehicle: true, proposal: true },
+      include: { services: { include: { service: true } }, vehicle: true, proposal: true, status: true },
     });
     return new ServiceOrder(serviceOrder);
   }
@@ -106,7 +116,7 @@ export class ServiceOrderRepository {
     const serviceOrder = await prisma.service_Order.update({
       where: { id },
       data: { deletedAt: null },
-      include: { services: { include: { service: true } }, proposal: true },
+      include: { services: { include: { service: true } }, proposal: true, status: true },
     });
     return new ServiceOrder(serviceOrder);
   }
@@ -122,7 +132,7 @@ export class ServiceOrderRepository {
     const serviceOrder = await prisma.service_Order.update({
       where: { id },
       data: { mechanicId },
-      include: { services: { include: { service: true } }, mechanic: { include: { user: true } }, proposal: true },
+      include: { services: { include: { service: true } }, mechanic: { include: { user: true } }, proposal: true, status: true },
     });
     return new ServiceOrder(serviceOrder);
   }
@@ -174,12 +184,15 @@ export class ServiceOrderRepository {
       }
     }
 
-    const serviceOrder = await prisma.service_Order.update({
-      where: { id },
-      data: { status },
-      include: { services: { include: { service: true } }, proposal: true },
-    });
-    return new ServiceOrder(serviceOrder);
+    const statusHistory = await prisma.service_Order_Status_History.create({
+      data: {
+        status,
+        serviceOrderId: id
+      },
+      include: { serviceOrder: {include: { services: { include: { service: { include: { serviceResources: true } } } }, vehicle: true, proposal: true, status: true }}}
+    })
+
+    return new ServiceOrder(statusHistory.serviceOrder);
   }
 
   async findByClientId(clientId) {
@@ -189,8 +202,33 @@ export class ServiceOrderRepository {
           clientId: clientId
         }
       },
-      include: { services: { include: { service: true } }, vehicle: true, proposal: true },
+      include: { services: { include: { service: true } }, vehicle: true, proposal: true, status: true },
     });
+    return serviceOrders.map(so => new ServiceOrder(so)) || [];
+  }
+
+  async past30days(){
+    const now = new Date();
+    const thirtyDaysAgo = new Date();
+    thirtyDaysAgo.setDate(now.getDate() - 30);
+
+    const serviceOrders = await prisma.service_Order.findMany({
+      where: {
+        createdAt: {
+          gte: thirtyDaysAgo,
+          lte: now,
+        },
+        status: {
+          some: {
+            status: "FINISHED"
+          }
+        }
+      },
+      include: {
+        status: true
+      }
+    })
+
     return serviceOrders.map(so => new ServiceOrder(so)) || [];
   }
 }
