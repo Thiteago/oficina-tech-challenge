@@ -3,9 +3,10 @@ import { ServiceOrderRepository } from "../../../service_order/infra/prisma/serv
 import { MailService } from "../../../../../shared/infra/mail/mail.service.js";
 import { Proposal } from "../../domain/entities/proposal.entity.js";
 
-const mailService = new MailService();
-
 export class ProposalRepository {
+  constructor() {
+    this.mailService = new MailService();
+  }
   async create(data) {
     const serviceOrderRepository = new ServiceOrderRepository();
 
@@ -125,7 +126,7 @@ export class ProposalRepository {
       return;
     }
 
-    await mailService.send({
+    await this.mailService.send({
       to: proposal.client.user.email,
       subject: `Nova proposta criada: ${proposal.title}`,
       text: `Olá ${proposal.client.user.name}, sua proposta "${proposal.title}" foi criada com sucesso.`,
