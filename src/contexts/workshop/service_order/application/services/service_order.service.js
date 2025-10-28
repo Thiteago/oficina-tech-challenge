@@ -1,26 +1,22 @@
 import { ServiceOrderValidator } from "../validators/service_order.validator.js";
-import { ServiceOrderRepository } from "../../infra/prisma/service_order.repository.js";
-import { ServiceRepository } from "../../../services/infra/prisma/service.repository.js";
-import { MechanicRepository } from "../../../mechanic/infra/prisma/mechanic.repository.js";
-import { VehicleRepository } from "../../../vehicle/infra/prisma/vehicle.repository.js";
-import { ClientRepository } from "../../../client/infra/prisma/client.repository.js";
-import { InventoryRepository } from "../../../../inventory/inventory/infra/prisma/inventory.repository.js";
-
-const serviceOrderRepository = new ServiceOrderRepository();
-const serviceRepository = new ServiceRepository();
-const mechanicRepository = new MechanicRepository();
-const vehicleRepository = new VehicleRepository();
-const clientRepository = new ClientRepository();
-const inventoryRepository = new InventoryRepository();
 
 export class ServiceOrderService {
-  static async create(data) {
+  constructor(serviceOrderRepo, serviceRepo, mechanicRepo, vehicleRepo, clientRepo, inventoryRepo) {
+    this.serviceOrderRepository = serviceOrderRepo;
+    this.serviceRepository = serviceRepo;
+    this.mechanicRepository = mechanicRepo;
+    this.vehicleRepository = vehicleRepo;
+    this.clientRepository = clientRepo;
+    this.inventoryRepository = inventoryRepo;
+  }
+  
+  async create(data) {
     const validator = new ServiceOrderValidator(
       data,
-      serviceOrderRepository,
-      serviceRepository,
-      mechanicRepository,
-      vehicleRepository
+      this.serviceOrderRepository,
+      this.serviceRepository,
+      this.mechanicRepository,
+      this.vehicleRepository
     );
     const errors = await validator.validateCreate();
     
@@ -28,30 +24,30 @@ export class ServiceOrderService {
       return { errors };
     }
 
-    const serviceOrder = await serviceOrderRepository.create(data);
+    const serviceOrder = await this.serviceOrderRepository.create(data);
     return { serviceOrder };
   }
 
-  static async get(id) {
-    const serviceOrder = await serviceOrderRepository.findById(id);
+  async get(id) {
+    const serviceOrder = await this.serviceOrderRepository.findById(id);
     if (!serviceOrder) {
       return { errors: ["Ordem de serviço não encontrada"] };
     }
     return { serviceOrder };
   }
 
-  static async list() {
-    const serviceOrders = await serviceOrderRepository.findAll();
+  async list() {
+    const serviceOrders = await this.serviceOrderRepository.findAll();
     return { serviceOrders };
   }
 
-  static async update(id, data) {
+  async update(id, data) {
     const validator = new ServiceOrderValidator(
       data,
-      serviceOrderRepository,
-      serviceRepository,
-      mechanicRepository,
-      vehicleRepository
+      this.serviceOrderRepository,
+      this.serviceRepository,
+      this.mechanicRepository,
+      this.vehicleRepository
     );
     const errors = await validator.validateUpdate(id);
 
@@ -59,15 +55,15 @@ export class ServiceOrderService {
       return { errors };
     }
 
-    const serviceOrder = await serviceOrderRepository.update(id, data);
+    const serviceOrder = await this.serviceOrderRepository.update(id, data);
     return { serviceOrder };
   }
 
-  static async restore(id) {
+  async restore(id) {
     const validator = new ServiceOrderValidator(
       {},
-      serviceOrderRepository,
-      serviceRepository
+      this.serviceOrderRepository,
+      this.serviceRepository
     );
     const errors = await validator.validateRestore(id);
 
@@ -75,18 +71,18 @@ export class ServiceOrderService {
       return { errors };
     }
 
-    const serviceOrder = await serviceOrderRepository.restore(id);
+    const serviceOrder = await this.serviceOrderRepository.restore(id);
     if (!serviceOrder) {
       return { errors: ["Ordem de serviço não encontrada"] };
     }
     return { serviceOrder };
   }
 
-  static async delete(id) {
+  async delete(id) {
     const validator = new ServiceOrderValidator(
       {},
-      serviceOrderRepository,
-      serviceRepository
+      this.serviceOrderRepository,
+      this.serviceRepository
     );
     const errors = await validator.validateDelete(id);
 
@@ -94,16 +90,16 @@ export class ServiceOrderService {
       return { errors };
     }
 
-    await serviceOrderRepository.delete(id);
+    await this.serviceOrderRepository.delete(id);
     return {};
   }
   
-  static async setMechanic(id, mechanicId) {
+  async setMechanic(id, mechanicId) {
     const validator = new ServiceOrderValidator(
       { mechanicId },
-      serviceOrderRepository,
-      serviceRepository,
-      mechanicRepository
+      this.serviceOrderRepository,
+      this.serviceRepository,
+      this.mechanicRepository
     );
     const errors = await validator.validateSetMechanic(id);
 
@@ -111,22 +107,22 @@ export class ServiceOrderService {
       return { errors };
     }
 
-    const serviceOrder = await serviceOrderRepository.setMechanic(id, mechanicId);
+    const serviceOrder = await this.serviceOrderRepository.setMechanic(id, mechanicId);
     if (!serviceOrder) {
       return { errors: ["Ordem de serviço não encontrada"] };
     }
     return { serviceOrder };
   }
 
-  static async defineStatus(id, status) {
+  async defineStatus(id, status) {
     const validator = new ServiceOrderValidator(
       { status },
-      serviceOrderRepository,
-      serviceRepository,
+      this.serviceOrderRepository,
+      this.serviceRepository,
       {},
       {},
       {},
-      inventoryRepository
+      this.inventoryRepository
     );
     const errors = await validator.validateDefineStatus(id, status);
 
@@ -134,7 +130,7 @@ export class ServiceOrderService {
       return { errors };
     }
 
-    const serviceOrder = await serviceOrderRepository.defineStatus(id, status);
+    const serviceOrder = await this.serviceOrderRepository.defineStatus(id, status);
     if (!serviceOrder) {
       return { errors: ["Ordem de serviço não encontrada"] };
     }
@@ -143,28 +139,28 @@ export class ServiceOrderService {
     return { serviceOrder };
   }
 
-  static async listByClient(clientId) {
+  async listByClient(clientId) {
     const validator = new ServiceOrderValidator(
       {},
-      serviceOrderRepository,
-      serviceRepository,
+      this.serviceOrderRepository,
+      this.serviceRepository,
       null,
       null,
-      clientRepository
+      this.clientRepository
     );
     const errors = await validator.validateListByClient(clientId);
     if (errors.length > 0) {
       return { errors };
     }
-    const serviceOrders = await serviceOrderRepository.findByClientId(clientId);
+    const serviceOrders = await this.serviceOrderRepository.findByClientId(clientId);
     if (!serviceOrders) {
       return { errors: ["Nenhuma ordem de serviço encontrada para este cliente"] };
     }
     return { serviceOrders };
   }
 
-  static async averageExecution(){
-    const serviceOrders = await serviceOrderRepository.past30days();
+  async averageExecution(){
+    const serviceOrders = await this.serviceOrderRepository.past30days();
 
     const finishedDurations = serviceOrders
       .map(order => {

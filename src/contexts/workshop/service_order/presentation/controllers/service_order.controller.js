@@ -1,9 +1,31 @@
 import { ServiceOrderService } from '../../application/services/service_order.service.js';
+import { ServiceOrderRepository } from '../../infra/prisma/service_order.repository.js';
+import { ServiceRepository } from '../../../services/infra/prisma/service.repository.js';
+import { MechanicRepository } from '../../../mechanic/infra/prisma/mechanic.repository.js';
+import { VehicleRepository } from '../../../vehicle/infra/prisma/vehicle.repository.js';
+import { ClientRepository } from '../../../client/infra/prisma/client.repository.js';
+import { InventoryRepository } from '../../../../inventory/inventory/infra/prisma/inventory.repository.js';
+
+const serviceOrderRepository = new ServiceOrderRepository();
+const serviceRepository = new ServiceRepository();
+const mechanicRepository = new MechanicRepository();
+const vehicleRepository = new VehicleRepository();
+const clientRepository = new ClientRepository();
+const inventoryRepository = new InventoryRepository();
+
+const serviceOrderService = new ServiceOrderService(
+  serviceOrderRepository,
+  serviceRepository,
+  mechanicRepository,
+  vehicleRepository,
+  clientRepository,
+  inventoryRepository
+);
 
 export class ServiceOrderController {
   static async create(req, res) {
     try {
-      const { errors, serviceOrder } = await ServiceOrderService.create(req.body);
+      const { errors, serviceOrder } = await serviceOrderService.create(req.body);
       if (errors) return res.status(400).json({ error: errors });
       return res.status(201).json(serviceOrder);
     } catch (error) {
@@ -14,7 +36,7 @@ export class ServiceOrderController {
 
   static async get(req, res) {
     try {
-      const { errors, serviceOrder } = await ServiceOrderService.get(req.params.id);
+      const { errors, serviceOrder } = await serviceOrderService.get(req.params.id);
       if (errors) return res.status(404).json({ error: errors });
       return res.status(200).json(serviceOrder);
     } catch (error) {
@@ -25,7 +47,7 @@ export class ServiceOrderController {
 
   static async list(req, res) {
     try {
-      const { serviceOrders } = await ServiceOrderService.list();
+      const { serviceOrders } = await serviceOrderService.list();
       return res.status(200).json(serviceOrders);
     } catch (error) {
       console.error(error)
@@ -35,7 +57,7 @@ export class ServiceOrderController {
 
   static async update(req, res) {
     try {
-      const { errors, serviceOrder } = await ServiceOrderService.update(req.params.id, req.body);
+      const { errors, serviceOrder } = await serviceOrderService.update(req.params.id, req.body);
       if (errors) return res.status(400).json({ error: errors });
       return res.status(200).json(serviceOrder);
     } catch (error) {
@@ -46,7 +68,7 @@ export class ServiceOrderController {
 
   static async restore(req, res) {
     try {
-      const { errors, serviceOrder } = await ServiceOrderService.restore(req.params.id);
+      const { errors, serviceOrder } = await serviceOrderService.restore(req.params.id);
       if (errors) return res.status(400).json({ error: errors });
       res.status(200).json(serviceOrder);
     } catch (error) {
@@ -57,7 +79,7 @@ export class ServiceOrderController {
 
   static async delete(req, res) {
     try {
-      const { errors } = await ServiceOrderService.delete(req.params.id);
+      const { errors } = await serviceOrderService.delete(req.params.id);
       if (errors) return res.status(400).json({ error: errors });
       return res.sendStatus(204);
     } catch (error) {
@@ -68,7 +90,7 @@ export class ServiceOrderController {
 
   static async setMechanic(req, res) {
     try {
-      const { errors, serviceOrder } = await ServiceOrderService.setMechanic(
+      const { errors, serviceOrder } = await serviceOrderService.setMechanic(
         req.params.id,
         req.body.mechanicId
       );
@@ -82,7 +104,7 @@ export class ServiceOrderController {
 
   static async defineStatus(req, res) {
     try {
-      const { errors, serviceOrder } = await ServiceOrderService.defineStatus(
+      const { errors, serviceOrder } = await serviceOrderService.defineStatus(
         req.params.id,
         req.body.status
       );
@@ -96,7 +118,7 @@ export class ServiceOrderController {
 
   static async listByClient(req, res) {
     try {
-      const { errors, serviceOrders } = await ServiceOrderService.listByClient(req.params.clientId);
+      const { errors, serviceOrders } = await serviceOrderService.listByClient(req.params.clientId);
       if (errors) return res.status(404).json({ error: errors });
       return res.status(200).json(serviceOrders);
     } catch (error) {
@@ -107,7 +129,7 @@ export class ServiceOrderController {
 
   static async averageExecution(req, res){
     try{
-      const averageTime = await ServiceOrderService.averageExecution()
+      const averageTime = await serviceOrderService.averageExecution()
       return res.status(200).json(averageTime);
     } catch(error){
       console.error(error);
