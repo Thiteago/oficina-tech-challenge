@@ -1,5 +1,5 @@
 export class Proposal{
-  constructor({ id, title, description, totalAmount, status, createdAt, updatedAt, client, clientId, serviceOrders }) {
+  constructor({ id, title, description, totalAmount, status, createdAt, updatedAt, client, clientId, serviceOrders }={}) {
     this.id = id;
     this.title = title;
     this.description = description;
