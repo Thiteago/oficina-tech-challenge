@@ -18,9 +18,7 @@ export class ServiceOrderValidator {
             proposalId, vehicleId
           } = this.data;
 
-    if(!services && (!Array.isArray(services) || services.length === 0)){
-      this.errors.push('services deve ser um array não vazio.');
-    }else{
+    if(!services || (!Array.isArray(services) || services.length === 0)){
       this.errors.push('services é obrigatório e deve ser um array não vazio.');
     }
 

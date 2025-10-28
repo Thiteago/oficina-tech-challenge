@@ -104,4 +104,14 @@ export class ServiceOrderController {
       return res.status(500).json({ error: 'Internal server error' });
     }
   }
+
+  static async averageExecution(req, res){
+    try{
+      const averageTime = await ServiceOrderService.averageExecution()
+      return res.status(200).json(averageTime);
+    } catch(error){
+      console.error(error);
+      return res.status(500).json({ error: 'Internal server error'});
+    }
+  }
 }

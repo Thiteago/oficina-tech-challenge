@@ -47,6 +47,10 @@ export class ProposalRepository {
     return new Proposal(proposal);
   }
 
+  async createByCondition(condition){
+    return new Proposal(await prisma.proposal.create({ data: condition }))
+  }
+
   async findById(id){
     const proposal = await prisma.proposal.findUnique({
       where: { id },
