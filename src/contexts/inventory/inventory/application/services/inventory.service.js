@@ -1,9 +1,8 @@
 import { InventoryValidator } from '../validators/inventory.validator.js';
-import { InventoryRepository } from '../../infra/prisma/inventory.repository.js';
 
 export class InventoryService {
-  constructor(inventoryRepository = null) {
-    this.inventoryRepository = inventoryRepository || new InventoryRepository();
+  constructor(inventoryRepository) {
+    this.inventoryRepository = inventoryRepository
   }
 
   async list(){
