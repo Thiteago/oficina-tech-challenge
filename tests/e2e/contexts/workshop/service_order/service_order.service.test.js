@@ -47,10 +47,6 @@ describe('ServiceOrderService', () => {
     );
   });
 
-  afterEach(() => {
-    jest.clearAllMocks();
-  });
-
   describe('create', () => {
     it('deve criar uma ordem de serviço com sucesso quando a validação passar', async () => {
       const mockData = { description: 'Test order', vehicleId: 1 };
