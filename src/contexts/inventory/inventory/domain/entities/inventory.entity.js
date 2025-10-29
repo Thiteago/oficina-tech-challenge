@@ -1,5 +1,5 @@
 export class Inventory {
-  constructor({id, resourceId, quantity, createdAt, updatedAt, resource}) {
+  constructor({id, resourceId, quantity, createdAt, updatedAt, resource}={}) {
     this.id = id;
     this.resource = resource;
     this.resourceId = resourceId;
