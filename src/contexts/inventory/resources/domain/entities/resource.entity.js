@@ -1,5 +1,5 @@
 export class Resource {
-  constructor({id, name, description, price, createdAt, updatedAt, deletedAt}) {
+  constructor({id, name, description, price, createdAt, updatedAt, deletedAt}={}) {
     this.id = id;
     this.name = name;
     this.description = description;
