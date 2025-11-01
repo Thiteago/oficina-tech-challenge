@@ -1,18 +1,18 @@
-import { UserRepository } from "../../../../identity/auth/infra/prisma/user.repository.js";
-import { ClientRepository } from "../../infra/prisma/client.repository.js";
 import { ClientValidator } from "../validators/client.validator.js";
 
-const clientRepository = new ClientRepository();
-const userRepository = new UserRepository();
-
 export class ClientService{
-  static async get(clientId){
-    const validator = new ClientValidator({}, clientRepository);
+  constructor(clientRepository, userRepository) {
+    this.clientRepository = clientRepository;
+    this.userRepository = userRepository;
+  }
+
+  async get(clientId){
+    const validator = new ClientValidator(this.userRepository, this.clientRepository, {});
     try{
       const errors = await validator.validateGet(clientId);
       if (errors.length > 0) return { errors };
 
-      const client = await clientRepository.findById(clientId);
+      const client = await this.clientRepository.findById(clientId);
       return { client };
     }catch (error) {
       console.error(error)
@@ -20,18 +20,23 @@ export class ClientService{
     }
   }
 
-  static async list() {
-    const clients = await clientRepository.findAll();
-    return { clients };
+  async list() {
+    try{
+      const clients = await this.clientRepository.findAll();
+      return { clients }; 
+    }catch (error) {
+      console.error(error)
+      return { errors: [{ error: "Internal server error" }] };
+    }
   }
 
-  static async create(dataForm){
-    const clientValidator = new ClientValidator(userRepository, clientRepository, dataForm);
+  async create(dataForm){
+    const clientValidator = new ClientValidator(this.userRepository, this.clientRepository, dataForm);
     try{
       const errors = await clientValidator.validateCreate();
       if (errors.length > 0) return { errors };
 
-      const newClient = await clientRepository.create(dataForm);
+      const newClient = await this.clientRepository.create(dataForm);
       return { client: newClient };
     }catch (error) {
       console.error(error)
@@ -39,13 +44,13 @@ export class ClientService{
     }
   }
 
-  static async update(clientId, dataForm){
-    const clientValidator = new ClientValidator(userRepository, clientRepository, dataForm);
+  async update(clientId, dataForm){
+    const clientValidator = new ClientValidator(this.userRepository, this.clientRepository, dataForm);
     try{
       const errors = await clientValidator.validateUptade(clientId);
       if (errors.length > 0) return { errors };
 
-      const updatedClient = await clientRepository.update(clientId, dataForm);
+      const updatedClient = await this.clientRepository.update(clientId, dataForm);
       return { client: updatedClient };
     }catch (error) {
       console.error(error)
@@ -53,15 +58,15 @@ export class ClientService{
     }
   }
 
-  static async restore(clientID){
-    const clientValidator = new ClientValidator({}, clientRepository);
+  async restore(clientID){
+    const clientValidator = new ClientValidator({}, this.clientRepository);
     try{
       const errors = await clientValidator.validateRestore(clientID);
       if (errors.length > 0) return { errors };
-      const client = await clientRepository.findById(clientID);
+      const client = await this.clientRepository.findById(clientID);
 
-      const clientRestored = await clientRepository.restore(clientID);
-      await userRepository.restore(client.userId);
+      const clientRestored = await this.clientRepository.restore(clientID);
+      await this.userRepository.restore(client.userId);
       
       return { client: clientRestored };
     }catch (error) {
@@ -70,14 +75,14 @@ export class ClientService{
     }
   }
 
-  static async delete(clientID){
-    const clientValidator = new ClientValidator({}, clientRepository);
+  async delete(clientID){
+    const clientValidator = new ClientValidator({}, this.clientRepository);
     try{
       const errors = await clientValidator.validateDelete(clientID);
       if (errors.length > 0) return { errors };
-      const client = await clientRepository.findById(clientID);
-      await clientRepository.softDelete(clientID);
-      await userRepository.softDelete(client.userId);
+      const client = await this.clientRepository.findById(clientID);
+      await this.clientRepository.softDelete(clientID);
+      await this.userRepository.softDelete(client.userId);
       return {};
     }catch (error) {
       console.error(error)
@@ -85,13 +90,13 @@ export class ClientService{
     }
   }
 
-  static async findByDocument(document){
-    const clientValidator = new ClientValidator({}, clientRepository);
+  async findByDocument(document){
+    const clientValidator = new ClientValidator({}, this.clientRepository);
     try{
       const errors = await clientValidator.validateFindByDocument(document);
       if (errors && errors.length > 0) return { errors };
 
-      const client = await clientRepository.findByDocument(document);
+      const client = await this.clientRepository.findByDocument(document);
       if(!client) return { errors: [{ error: "Client not found" }]};
       return { client };
     }catch (error) {

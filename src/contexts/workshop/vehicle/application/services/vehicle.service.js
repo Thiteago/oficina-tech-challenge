@@ -1,63 +1,58 @@
 import { VehicleValidator } from "../validators/vehicle.validator.js";
-import { VehicleRepository } from "../../infra/prisma/vehicle.repository.js";
-import { ClientRepository } from "../../../client/infra/prisma/client.repository.js";
 
-const vehicleRepository = new VehicleRepository();
-const clientRepository = new ClientRepository();
 export class VehicleService {
-  static async create(data) {
-    const validator = new VehicleValidator(data, vehicleRepository, clientRepository);
+  constructor(vehicleRepository, clientRepository) {
+    this.vehicleRepository = vehicleRepository;
+    this.clientRepository = clientRepository;
+  }
+
+  async create(data) {
+    const validator = new VehicleValidator(data, this.vehicleRepository, this.clientRepository);
     const errors = await validator.validateCreate();
 
-    if (errors.length > 0) {
-      return { errors };
-    }
+    if (errors && errors.length > 0) return { errors };
 
-    const vehicle = await vehicleRepository.create(data);
+    const vehicle = await this.vehicleRepository.create(data);
     return { vehicle };
   }
 
-  static async get(id) {
-    const vehicle = await vehicleRepository.findById(id);
+  async get(id) {
+    const vehicle = await this.vehicleRepository.findById(id);
     if (!vehicle) {
       return { errors: ["Veículo não encontrado"] };
     }
     return { vehicle };
   }
 
-  static async list() {
-    const vehicles = await vehicleRepository.findAll();
+  async list() {
+    const vehicles = await this.vehicleRepository.findAll();
     return { vehicles };
   }
 
-  static async update(id, data) {
-    const validator = new VehicleValidator(data, vehicleRepository, clientRepository);
+  async update(id, data) {
+    const validator = new VehicleValidator(data, this.vehicleRepository, this.clientRepository);
     const errors = await validator.validateUpdate(id);
 
-    if (errors.length > 0) {
-      return { errors };
-    }
+    if (errors && errors.length > 0) return { errors };
 
-    const vehicle = await vehicleRepository.update(id, data);
+    const vehicle = await this.vehicleRepository.update(id, data);
     return { vehicle };
   }
 
-  static async restore(id) {
-    const validator = new VehicleValidator(vehicleRepository, clientRepository);
+  async restore(id) {
+    const validator = new VehicleValidator(this.vehicleRepository, this.clientRepository);
     const errors = await validator.validateRestore(id);
 
-    if (errors.length > 0) return { errors };
+    if (errors && errors.length > 0) return { errors };
 
-    const vehicle = await vehicleRepository.restore(id);
+    const vehicle = await this.vehicleRepository.restore(id);
     return { vehicle };
   }
 
-  static async delete(id) {
-    const validator = new VehicleValidator(vehicleRepository, clientRepository);
+  async delete(id) {
+    const validator = new VehicleValidator(this.vehicleRepository, this.clientRepository);
     const errors = await validator.validateDelete(id);
-    if (errors.length > 0) {
-      return { errors };
-    }
-    await vehicleRepository.softDelete(id);
+    if (errors && errors.length > 0) return { errors };
+    await this.vehicleRepository.softDelete(id);
   }
 }

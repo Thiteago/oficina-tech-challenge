@@ -1,5 +1,5 @@
 export class StockTransaction {
-  constructor({ id, resourceId, type, quantity, createdAt, updatedAt, deletedAt, items }) {
+  constructor({ id, resourceId, type, quantity, createdAt, updatedAt, deletedAt, items }={}) {
     this.id = id;
     this.resourceId = resourceId;
     this.type = type;
@@ -11,6 +11,6 @@ export class StockTransaction {
   }
 
   isValid(){
-    return this.items.length > 0
+    return this.items?.length > 0
   }
 }

@@ -13,7 +13,7 @@ export class Client {
     user,
     vehicles = [],
     proposals = [],
-  }) {
+  }={}) {
     this.id = id;
     this.phone = phone;
     this.addressId = addressId;

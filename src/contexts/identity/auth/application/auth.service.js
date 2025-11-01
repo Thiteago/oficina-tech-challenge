@@ -1,27 +1,27 @@
 import { UserValidator } from "./validators/user.validator.js";
 import { AuthValidator } from "./validators/auth.validator.js";
-import { UserRepository } from "../infra/prisma/user.repository.js";
-import { RefreshTokenRepository } from "../infra/prisma/refresh-token.repository.js";
 
-const userRepository = new UserRepository();
-const refreshTokenRepository = new RefreshTokenRepository();
+export class AuthService {
+  constructor(userRepository, refreshTokenRepository) {
+    this.userRepository = userRepository;
+    this.refreshTokenRepository = refreshTokenRepository;
+  }
 
-class AuthService {
   async authenticateUser(dataForm) {
-    const authValidator = new AuthValidator(userRepository, dataForm);
     try {
+      const authValidator = new AuthValidator(this.userRepository, dataForm);
       const errors = await authValidator.validate();
-      if (errors.length > 0) {
+      if (errors?.length > 0) {
         return { status: 400, error: errors };
       }
 
-      const user = await userRepository.findByEmailAndPassword(dataForm.email, dataForm.password);
+      const user = await this.userRepository.findByEmailAndPassword(dataForm.email, dataForm.password);
       if (!user) {
         return { status: 401, error: "Invalid email or password" };
       }
       
-      const tokenData = await refreshTokenRepository.getLastRefreshTokenByUserId(user.id);
-      const { token, refreshToken } = await refreshTokenRepository.regenerateRefreshToken(tokenData || { user });
+      const tokenData = await this.refreshTokenRepository.getLastRefreshTokenByUserId(user.id);
+      const { token, refreshToken } = await this.refreshTokenRepository.regenerateRefreshToken(tokenData || { user });
       
       return { status: 200, data: { token, refreshToken, user } };
     } catch (error) {
@@ -31,15 +31,15 @@ class AuthService {
   }
 
   async registerUser(dataForm) {
-    const userValidator = new UserValidator(userRepository, dataForm);
     try{
+      const userValidator = new UserValidator(this.userRepository, dataForm);
       const errors = await userValidator.validateCreate();
-      if (errors.length > 0) {
+      if (errors?.length > 0) {
         return { status: 400, error: errors };
       }
 
-      const user = await userRepository.create(dataForm);
-      const { token, refreshToken } = await refreshTokenRepository.regenerateRefreshToken({ user });
+      const user = await this.userRepository.create(dataForm);
+      const { token, refreshToken } = await this.refreshTokenRepository.regenerateRefreshToken({ user });
 
       return { status: 201, data: { token, refreshToken, user } };
     } catch (error) {
@@ -52,17 +52,17 @@ class AuthService {
   }
 
   async refreshToken(dataForm) {
-    const authValidator = new AuthValidator(refreshTokenRepository, dataForm);
     try{
+      const authValidator = new AuthValidator(this.refreshTokenRepository, dataForm);
       const errors = await authValidator.validateRefreshToken();
-      if (errors.length > 0) {
+      if (errors?.length > 0) {
         return { status: 400, error: errors };
       }
 
       const { refresh_token } = dataForm;
-      const storedToken = await refreshTokenRepository.findByToken(refresh_token);
+      const storedToken = await this.refreshTokenRepository.findByToken(refresh_token);
       
-      const { token, refreshToken } = await refreshTokenRepository.regenerateRefreshToken(storedToken);
+      const { token, refreshToken } = await this.refreshTokenRepository.regenerateRefreshToken(storedToken);
       
       return { status: 201, data: { token, refreshToken } };
     } catch (error) {
@@ -71,5 +71,3 @@ class AuthService {
     }
   }
 }
-
-export default new AuthService();

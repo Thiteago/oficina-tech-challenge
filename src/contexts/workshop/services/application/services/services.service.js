@@ -1,75 +1,105 @@
 import { ServiceValidator } from '../validators/service.validator.js';
-import { ServiceRepository } from '../../infra/prisma/service.repository.js';
-import { ResourceRepository } from '../../../../../contexts/inventory/resources/infra/prisma/resource.repository.js';
-
-const serviceRepository = new ServiceRepository();
-const resourceRepository = new ResourceRepository();
 
 export class ServicesService {
-  static async create(data) {
-    const validator = new ServiceValidator(data, serviceRepository, resourceRepository);
-    const errors = await validator.validateCreate();
-
-    if (errors.length > 0) {
-      return { errors };
-    }
-
-    const service = await serviceRepository.create(data);
-    return { service };
+  constructor(serviceRepo, resourceRepo) {
+    this.serviceRepository = serviceRepo;
+    this.resourceRepository = resourceRepo;
   }
 
-  static async get(id) {
-    const service = await serviceRepository.findById(id);
-    if (!service) {
-      return { errors: ['Serviço não encontrado'] };
+  async create(data) {
+    try {
+      const validator = new ServiceValidator(data, this.serviceRepository, this.resourceRepository);
+      const errors = await validator.validateCreate();
+
+      if (errors.length > 0) {
+        return { errors };
+      }
+
+      const service = await this.serviceRepository.create(data);
+      return { service };
+    }catch (error) {
+      console.error(error)
+      return { errors: [{ error: "Internal server error" }] };
     }
-    return { service };
   }
 
-  static async list() {
-    const services = await serviceRepository.findAll();
-    return { services };
+  async get(id) {
+    try {
+      const service = await this.serviceRepository.findById(id);
+      if (!service) {
+        return { errors: ['Serviço não encontrado'] };
+      }
+      return { service };
+    } catch (error) {
+      console.error(error)
+      return { errors: [{ error: "Internal server error" }] };
+    }
   }
 
-  static async update(id, data) {
-    const validator = new ServiceValidator(data, serviceRepository, resourceRepository);
-    const errors = await validator.validateUpdate(id);
-
-    if (errors.length > 0) {
-      return { errors };
+  async list() {
+    try {
+      const services = await this.serviceRepository.findAll();
+      return { services };
+    } catch (error) {
+      console.error(error)
+      return { errors: [{ error: "Internal server error" }] };
     }
-
-    const service = await serviceRepository.update(id, data);
-    return { service };
   }
 
-  static async restore(id) {
-    const validator = new ServiceValidator({}, serviceRepository, resourceRepository);
-    const errors = await validator.validateRestore(id);
+  async update(id, data) {
+    try {
+      const validator = new ServiceValidator(data, this.serviceRepository, this.resourceRepository);
+      const errors = await validator.validateUpdate(id);
 
-    if (errors.length > 0) {
-      return { errors };
-    }
+      if (errors.length > 0) {
+        return { errors };
+      }
 
-    const service = await serviceRepository.restore(id);
-    if (!service) {
-      return { errors: ['Serviço não encontrado'] };
+      const service = await this.serviceRepository.update(id, data);
+      return { service };
+    } catch (error) {
+      console.error(error)
+      return { errors: [{ error: "Internal server error" }] };
     }
-    return { service };
   }
 
-  static async delete(id) {
-    const validator = new ServiceValidator({}, serviceRepository, resourceRepository);
-    const errors = await validator.validateDelete(id);
+  async restore(id) {
+    try {
+      const validator = new ServiceValidator({}, this.serviceRepository, this.resourceRepository);
+      const errors = await validator.validateRestore(id);
 
-    if (errors.length > 0) {
-      return { errors };
+      if (errors.length > 0) {
+        return { errors };
+      }
+
+      const service = await this.serviceRepository.restore(id);
+      if (!service) {
+        return { errors: ['Serviço não encontrado'] };
+      }
+      return { service };
+    } catch (error) {
+      console.error(error)
+      return { errors: [{ error: "Internal server error" }] };
+    } 
+  }
+
+  async delete(id) {
+    try {
+      const validator = new ServiceValidator({}, this.serviceRepository, this.resourceRepository);
+      const errors = await validator.validateDelete(id);
+
+      if (errors.length > 0) {
+        return { errors };
+      }
+      
+      const result = await this.serviceRepository.delete(id);
+      if (!result) {
+        return { errors: ['Serviço não encontrado'] };
+      }
+      return {};
+    } catch (error) {
+      console.error(error)
+      return { errors: [{ error: "Internal server error" }] };
     }
-    
-    const result = await serviceRepository.delete(id);
-    if (!result) {
-      return { errors: ['Serviço não encontrado'] };
-    }
-    return {};
   }
 }

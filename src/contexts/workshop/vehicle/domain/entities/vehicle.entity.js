@@ -1,5 +1,5 @@
 export class Vehicle {
-  constructor({ id, make, model, year, vin, licensePlate, clientId, createdAt, updatedAt, deletedAt }) {
+  constructor({ id, make, model, year, vin, licensePlate, clientId, createdAt, updatedAt, deletedAt } = {}) {
     this.id = id;
     this.make = make;
     this.model = model;

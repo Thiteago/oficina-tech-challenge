@@ -2,9 +2,10 @@ import prisma from "../../../../../shared/infra/database/prisma.js";
 import { ServiceOrder } from "../../domain/entities/service_order.entity.js";
 import { ProposalRepository } from '../../../proposal/infra/prisma/proposal.repository.js'
 
-const proposalRepository = new ProposalRepository()
-
 export class ServiceOrderRepository {
+  constructor(proposalRepo = null) {
+    this.proposalRepository = proposalRepo || new ProposalRepository();
+  }
   async create(data) {
     const { services, createProposal } = data;
     if (services) delete data.services;
@@ -47,7 +48,7 @@ export class ServiceOrderRepository {
             connect: { id: serviceOrder.vehicle.clientId }
           }
         }
-        const proposal = await proposalRepository.createByCondition(proposalData)
+        const proposal = await this.proposalRepository.createByCondition(proposalData)
         serviceOrder.proposal = proposal
       }
 

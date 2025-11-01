@@ -1,5 +1,5 @@
 export class Mechanic {
-  constructor({ id, user, userId, createdAt, updatedAt, deletedAt, serviceOrders }) {
+  constructor({ id, user, userId, createdAt, updatedAt, deletedAt, serviceOrders }={}) {
     this.id = id;
     this.user = user;
     this.userId = userId;

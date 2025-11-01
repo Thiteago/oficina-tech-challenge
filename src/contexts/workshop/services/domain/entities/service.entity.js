@@ -1,5 +1,5 @@
 export class Service {
-  constructor({ id, name, description, price, createdAt, updatedAt, deletedAt, serviceOrders, serviceResources }) {
+  constructor({ id, name, description, price, createdAt, updatedAt, deletedAt, serviceOrders, serviceResources }={}) {
     this.id = id;
     this.name = name;
     this.description = description;
