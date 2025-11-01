@@ -1,8 +1,14 @@
-import authService from "../../application/auth.service.js";
+import { AuthService } from "../../application/auth.service.js";
+import { UserRepository } from "../../infra/prisma/user.repository.js";
+import { RefreshTokenRepository } from "../../infra/prisma/refresh-token.repository.js";
+
+const userRepository = new UserRepository();
+const refreshTokenRepository = new RefreshTokenRepository();
+const authServiceInstance = new AuthService(userRepository, refreshTokenRepository);
 
 class AuthController {
   async login(req, res) {
-    const result = await authService.authenticateUser(req.body);
+    const result = await authServiceInstance.authenticateUser(req.body);
 
     if (result.status != 200) {
       return res.status(result.status).json({ error: result.error });
@@ -22,7 +28,7 @@ class AuthController {
   }
 
   async register(req, res) {
-    const result = await authService.registerUser(req.body);
+    const result = await authServiceInstance.registerUser(req.body);
 
     if (result.status != 201) {
       return res.status(result.status).json({ error: result.error });
@@ -43,7 +49,7 @@ class AuthController {
   }
 
   async refresh(req, res) {
-    const result = await authService.refreshToken(req.body);
+    const result = await authServiceInstance.refreshToken(req.body);
     if (result.status != 201) {
       return res.status(result.status).json({ error: result.error });
     }
