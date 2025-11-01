@@ -1,82 +1,95 @@
 import { StockTransactionValidator } from "../validators/stock-transaction.validator.js";
-import { StockTransactionRepository } from "../../infra/prisma/stock-transaction.repository.js";
-import { InventoryRepository } from "../../../inventory/infra/prisma/inventory.repository.js";
-import { ResourceRepository } from "../../../resources/infra/prisma/resource.repository.js";
-
-const stockTransactionRepository = new StockTransactionRepository();
-const inventoryRepository = new InventoryRepository();
-const resourceRepository = new ResourceRepository();
 
 export class StockTransactionService {
-  static async create(data){
-    const validator = new StockTransactionValidator(data, stockTransactionRepository, inventoryRepository, resourceRepository);
-    const errors = await validator.validateCreate(data);
+  constructor(stockTransactionService, inventoryRepository, resourceRepository) {
+    this.stockTransactionService = stockTransactionService;
+    this.inventoryRepository = inventoryRepository;
+    this.resourceRepository = resourceRepository;
+  }
 
-    if (errors.length > 0) {
-      return { errors };
-    }
+  async create(data){
+    try {
+      const validator = new StockTransactionValidator(data, this.stockTransactionService, this.inventoryRepository, this.resourceRepository);
+      const errors = await validator.validateCreate(data);
 
-    const stockTransaction = await stockTransactionRepository.create(data);
-
-    for (const item of data.items) {
-      const inventory = await inventoryRepository.findByResourceId(item.resourceId);
-      if (item.type === 'IN') {
-        if (inventory) {
-          await inventoryRepository.update(inventory.id, { quantity: inventory.quantity + item.quantity });
-        } else {
-          await inventoryRepository.create({ resourceId: item.resourceId, quantity: item.quantity });
-        }
-      } else if (item.type === 'OUT' && inventory) {
-        await inventoryRepository.update(inventory.id, { quantity: Math.max(0, inventory.quantity - item.quantity) });
+      if (errors?.length > 0) {
+        return { errors };
       }
-    }
+      const stockTransaction = await this.stockTransactionService.create(data);
 
-    return { stockTransaction };
-  }
-
-  static async list(){
-    const stockTransactions = await stockTransactionRepository.findAll();
-    return { stockTransactions };
-  }
-
-  static async get(id){
-    const validator = new StockTransactionValidator({}, stockTransactionRepository, inventoryRepository, resourceRepository);
-    const errors = await validator.validateGet(id);
-
-    if (errors.length > 0) {
-      return { errors };
-    }
-
-    const stockTransaction = await stockTransactionRepository.findById(id);
-    if (!stockTransaction) {
-      return { errors: ["Transação de estoque não encontrada"] };
-    }
-    return { stockTransaction };
-  }
-
-  static async delete(id){
-    const validator = new StockTransactionValidator({}, stockTransactionRepository, inventoryRepository, resourceRepository);
-    const errors = await validator.validateDelete(id);
-    if (errors.length > 0) {
-      return { errors };
-    }
-
-    await stockTransactionRepository.softDelete(id);
-
-    const stockTransaction = await stockTransactionRepository.findById(id);
-    if (stockTransaction) {
-      for (const item of stockTransaction.items) {
-        const inventory = await inventoryRepository.findByResourceId(item.resourceId);
-        if (item.type === 'IN' && inventory) {
-          await inventoryRepository.update(inventory.id, { quantity: Math.max(0, inventory.quantity - item.quantity) });
-        } else if (item.type === 'OUT') {
+      for (const item of data.items) {
+        const inventory = await this.inventoryRepository.findByResourceId(item.resourceId);
+        if (item.type === 'IN') {
           if (inventory) {
-            await inventoryRepository.update(inventory.id, { quantity: inventory.quantity + item.quantity });
+            await this.inventoryRepository.update(inventory.id, { quantity: inventory.quantity + item.quantity });
           } else {
-            await inventoryRepository.create({ resourceId: item.resourceId, quantity: item.quantity });
+            await this.inventoryRepository.create({ resourceId: item.resourceId, quantity: item.quantity });
+          }
+        } else if (item.type === 'OUT' && inventory) {
+          await this.inventoryRepository.update(inventory.id, { quantity: Math.max(0, inventory.quantity - item.quantity) });
+        }
+      }
+      return { stockTransaction };
+    } catch (error) {
+      return { errors: [{ error: "Internal server error" }] };
+    }
+  }
+
+  async list(){
+    try {
+      const stockTransactions = await this.stockTransactionService.findAll();
+      return { stockTransactions };
+    } catch (error) {
+      return { errors: [{ error: "Internal server error" }] };
+    }
+  }
+
+  async get(id){
+    try {
+      const validator = new StockTransactionValidator({}, this.stockTransactionService, this.inventoryRepository, this.resourceRepository);
+      const errors = await validator.validateGet(id);
+
+      if (errors?.length > 0) {
+        return { errors };
+      }
+
+      const stockTransaction = await this.stockTransactionService.findById(id);
+      if (!stockTransaction) {
+        return { errors: ["Transação de estoque não encontrada"] };
+      }
+      return { stockTransaction };
+    } catch (error) {
+      return { errors: [{ error: "Internal server error" }] };
+    }
+  }
+
+  async delete(id){
+    try {
+      const validator = new StockTransactionValidator({}, this.stockTransactionService, this.inventoryRepository, this.resourceRepository);
+      const errors = await validator.validateDelete(id);
+      if (errors?.length > 0) {
+        return { errors };
+      }
+
+      await this.stockTransactionService.softDelete(id);
+
+      const stockTransaction = await this.stockTransactionService.findById(id);
+      if (stockTransaction) {
+        for (const item of stockTransaction.items) {
+          const inventory = await this.inventoryRepository.findByResourceId(item.resourceId);
+          if (item.type === 'IN' && inventory) {
+            await this.inventoryRepository.update(inventory.id, { quantity: Math.max(0, inventory.quantity - item.quantity) });
+          } else if (item.type === 'OUT') {
+            if (inventory) {
+              await this.inventoryRepository.update(inventory.id, { quantity: inventory.quantity + item.quantity });
+            } else {
+              await this.inventoryRepository.create({ resourceId: item.resourceId, quantity: item.quantity });
+            }
           }
         }
       }
+    } catch (error) {
+      return { errors: [{ error: "Internal server error" }] };
     }
   }
 }

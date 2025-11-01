@@ -1,4 +1,4 @@
-import { StockTransactionRepository } from '.../../../../../src/contexts/inventory/stock_transaction/infra/prisma/stock-transaction.repository.js';
+import { StockTransactionRepository } from '../../../../../src/contexts/inventory/stock_transaction/infra/prisma/stock-transaction.repository.js';
 import { StockTransaction } from '../../../../../src/contexts/inventory/stock_transaction/domain/entities/stock-transaction.entity';
 import prisma from "../../../../../src/shared/infra/database/prisma.js";
 
