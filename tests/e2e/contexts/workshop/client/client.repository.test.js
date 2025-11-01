@@ -1,6 +1,5 @@
 import { ClientRepository } from '../../../../../src/contexts/workshop/client/infra/prisma/client.repository.js';
 import { Client } from '../../../../../src/contexts/workshop/client/domain/entities/client.entity.js';
-import prisma from '../../../../../src/shared/infra/database/prisma.js';
 
 jest.mock('../../../../../src/shared/infra/database/prisma.js', () => {
   const mockPrisma = {

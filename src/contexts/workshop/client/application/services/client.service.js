@@ -25,6 +25,7 @@ export class ClientService{
       const clients = await this.clientRepository.findAll();
       return { clients }; 
     }catch (error) {
+      console.error(error)
       return { errors: [{ error: "Internal server error" }] };
     }
   }

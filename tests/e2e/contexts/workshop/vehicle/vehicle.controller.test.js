@@ -8,7 +8,6 @@ jest.mock('../../../../../src/contexts/workshop/client/infra/prisma/client.repos
 describe('VehicleController', () => {
   let mockReq;
   let mockRes;
-  let mockNext;
 
   beforeEach(() => {
     jest.clearAllMocks();
@@ -24,8 +23,6 @@ describe('VehicleController', () => {
       json: jest.fn().mockReturnThis(),
       sendStatus: jest.fn().mockReturnThis()
     };
-
-    mockNext = jest.fn();
   });
 
   describe('create', () => {

@@ -194,9 +194,9 @@ describe('ServiceOrderRepository', () => {
         },
       });
       expect(result).toHaveLength(2);
-      result.forEach(order => {
+      for(const order of result){
         expect(order).toBeInstanceOf(ServiceOrder);
-      });
+      }
     });
   });
 
@@ -467,9 +467,9 @@ describe('ServiceOrderRepository', () => {
         },
       });
       expect(result).toHaveLength(2);
-      result.forEach(order => {
+      for(const order of result){
         expect(order).toBeInstanceOf(ServiceOrder);
-      });
+      }
     });
   });
 
@@ -509,9 +509,9 @@ describe('ServiceOrderRepository', () => {
         }
       });
       expect(result).toHaveLength(2);
-      result.forEach(order => {
+      for(const order of result){
         expect(order).toBeInstanceOf(ServiceOrder);
-      });
+      }
     });
 
     it('deve retornar array vazio quando não houver ordens nos últimos 30 dias', async () => {

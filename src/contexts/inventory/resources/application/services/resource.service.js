@@ -17,6 +17,7 @@ export class ResourceService {
       const resource = await this.resourceRepository.create(data);
       return { resource };  
     } catch (error) {
+      console.error(error)
       return { errors: [{ error: "Internal server error" }] };
     }
   }
@@ -26,6 +27,7 @@ export class ResourceService {
       const resources = await this.resourceRepository.findAll();
       return { resources };
     } catch (error) {
+      console.error(error)
       return { errors: [{ error: "Internal server error" }] };
     }
   }
@@ -45,6 +47,7 @@ export class ResourceService {
       }
       return { resource };
     } catch (error) {
+      console.error(error)
       return { errors: [{ error: "Internal server error" }] };
     }
   }
@@ -61,6 +64,7 @@ export class ResourceService {
       const resource = await this.resourceRepository.update(id, data);
       return { resource };    
     } catch (error) {
+      console.error(error)
       return { errors: [{ error: "Internal server error" }] };
     }
   }
@@ -75,6 +79,7 @@ export class ResourceService {
 
       await this.resourceRepository.softDelete(id);    
     } catch (error) {
+      console.error(error)
       return { errors: [{ error: "Internal server error" }] };
     }
   }
@@ -89,6 +94,7 @@ export class ResourceService {
       const resource = await this.resourceRepository.update(id, { deletedAt: null });
       return { resource };    
     } catch (error) {
+      console.error(error)
       return { errors: [{ error: "Internal server error" }] };
     }
   }

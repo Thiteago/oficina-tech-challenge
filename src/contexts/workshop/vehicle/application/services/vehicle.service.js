@@ -54,6 +54,5 @@ export class VehicleService {
     const errors = await validator.validateDelete(id);
     if (errors && errors.length > 0) return { errors };
     await this.vehicleRepository.softDelete(id);
-    return;
   }
 }

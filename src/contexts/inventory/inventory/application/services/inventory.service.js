@@ -10,6 +10,7 @@ export class InventoryService {
       const inventories = await this.inventoryRepository.findAll();
       return { inventories };
     } catch(error){
+      console.error(error)
       return { errors: [{ error: "Internal server error" }] };
     }
   }
@@ -29,6 +30,7 @@ export class InventoryService {
       }
       return { inventory };
     } catch (error) {
+      console.error(error)
       return { errors: [{ error: "Internal server error" }] };
     }
   }

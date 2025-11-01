@@ -1,5 +1,4 @@
 import { ServiceOrder } from '../../../../../src/contexts/workshop/service_order/domain/entities/service_order.entity.js';
-import { finishedStatuses } from '../../../../../src/contexts/workshop/service_order/domain/constants/service_order.constants.js';
 
 jest.mock('../../../../../src/contexts/workshop/service_order/domain/constants/service_order.constants.js', () => ({
   finishedStatuses: ['FINISHED', 'DELIVERED', 'CANCELLED'],
@@ -10,10 +9,10 @@ describe('ServiceOrder Entity', () => {
   describe('Constructor', () => {
     it('deve criar uma instância de ServiceOrder com todos os campos', () => {
       const mockDate = new Date();
-      const mockProposal = { id: 1, value: 500.00 };
+      const mockProposal = { id: 1, value: 500 };
       const mockServices = [
-        { id: 1, name: 'Troca de Óleo', price: 150.50 },
-        { id: 2, name: 'Alinhamento', price: 80.00 }
+        { id: 1, name: 'Troca de Óleo', price: 150.5 },
+        { id: 2, name: 'Alinhamento', price: 80 }
       ];
       const mockMechanic = { id: 1, name: 'João Mecânico' };
       const mockVehicle = { id: 1, licensePlate: 'ABC1234' };
@@ -392,12 +391,12 @@ describe('ServiceOrder Entity', () => {
     it('deve manter referência ao proposal complexo', () => {
       const mockProposal = {
         id: 1,
-        value: 500.00,
+        value: 500,
         status: 'APPROVED',
         client: { id: 1, name: 'Cliente Teste' },
         items: [
-          { id: 1, serviceId: 1, quantity: 1, price: 150.50 },
-          { id: 2, serviceId: 2, quantity: 1, price: 80.00 }
+          { id: 1, serviceId: 1, quantity: 1, price: 150.5 },
+          { id: 2, serviceId: 2, quantity: 1, price: 80 }
         ]
       };
 
@@ -409,7 +408,7 @@ describe('ServiceOrder Entity', () => {
       });
 
       expect(serviceOrder.proposal.id).toBe(1);
-      expect(serviceOrder.proposal.value).toBe(500.00);
+      expect(serviceOrder.proposal.value).toBe(500);
       expect(serviceOrder.proposal.status).toBe('APPROVED');
       expect(serviceOrder.proposal.client.name).toBe('Cliente Teste');
       expect(serviceOrder.proposal.items).toHaveLength(2);
@@ -472,7 +471,7 @@ describe('ServiceOrder Entity', () => {
           id: 1,
           name: 'Troca de Óleo Complexa',
           description: 'Troca completa de óleo do motor com filtro',
-          price: 150.50,
+          price: 150.5,
           serviceResources: [
             { id: 1, resourceId: 1, quantity: 1, resource: { id: 1, name: 'Óleo' } },
             { id: 2, resourceId: 2, quantity: 1, resource: { id: 2, name: 'Filtro' } }
@@ -489,7 +488,7 @@ describe('ServiceOrder Entity', () => {
 
       expect(serviceOrder.services[0].id).toBe(1);
       expect(serviceOrder.services[0].name).toBe('Troca de Óleo Complexa');
-      expect(serviceOrder.services[0].price).toBe(150.50);
+      expect(serviceOrder.services[0].price).toBe(150.5);
       expect(serviceOrder.services[0].serviceResources).toHaveLength(2);
       expect(serviceOrder.services[0].serviceResources[0].resource.name).toBe('Óleo');
     });

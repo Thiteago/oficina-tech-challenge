@@ -8,7 +8,6 @@ jest.mock('../../../../../src/contexts/inventory/resources/infra/prisma/resource
 describe('ServiceController', () => {
   let mockReq;
   let mockRes;
-  let mockNext;
 
   beforeEach(() => {
     jest.clearAllMocks();
@@ -24,8 +23,6 @@ describe('ServiceController', () => {
       json: jest.fn().mockReturnThis(),
       sendStatus: jest.fn().mockReturnThis()
     };
-
-    mockNext = jest.fn();
   });
 
   describe('create', () => {
@@ -33,7 +30,7 @@ describe('ServiceController', () => {
       const serviceData = {
         name: 'Troca de Óleo',
         description: 'Troca completa de óleo do motor',
-        price: 150.50,
+        price: 150.5,
         resources: [1, 2]
       };
 
@@ -115,7 +112,7 @@ describe('ServiceController', () => {
         id: serviceId,
         name: 'Troca de Óleo',
         description: 'Troca completa de óleo do motor',
-        price: 150.50,
+        price: 150.5,
         serviceResources: [],
         serviceOrders: []
       };
@@ -170,7 +167,7 @@ describe('ServiceController', () => {
           id: 1, 
           name: 'Troca de Óleo', 
           description: 'Troca completa de óleo do motor',
-          price: 150.50,
+          price: 150.5,
           serviceResources: [],
           serviceOrders: []
         },
@@ -178,7 +175,7 @@ describe('ServiceController', () => {
           id: 2, 
           name: 'Alinhamento', 
           description: 'Alinhamento de direção',
-          price: 80.00,
+          price: 80,
           serviceResources: [],
           serviceOrders: []
         }
@@ -221,13 +218,13 @@ describe('ServiceController', () => {
       const serviceId = '1';
       const updateData = { 
         name: 'Troca de Óleo Premium',
-        price: 200.00
+        price: 200
       };
       const updatedService = {
         id: serviceId,
         name: 'Troca de Óleo Premium',
         description: 'Troca completa de óleo do motor',
-        price: 200.00,
+        price: 200,
         serviceResources: [],
         serviceOrders: []
       };

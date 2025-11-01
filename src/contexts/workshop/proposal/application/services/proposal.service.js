@@ -22,6 +22,7 @@ export class ProposalService {
       const proposal = await this.proposalRepository.create(data);
       return { proposal }
     } catch (error) {
+      console.error(error)
       return { errors: [{ error: "Internal server error" }] };
     }
   }
@@ -40,6 +41,7 @@ export class ProposalService {
       const proposal = await this.proposalRepository.findById(id)
       return { proposal };
     } catch (error) {
+      console.error(error)
       return { errors: [{ error: "Internal server error" }] };
     }
   }
@@ -49,6 +51,7 @@ export class ProposalService {
       const proposals = await this.proposalRepository.findAll();
       return { proposals };
     } catch (error) {
+      console.error(error)
       return { errors: [{ error: "Internal server error" }] };
     }
   }
@@ -68,6 +71,7 @@ export class ProposalService {
       const proposal = await this.proposalRepository.update(id, data);
       return { proposal };
     } catch (error) {
+      console.error(error)
       return { errors: [{ error: "Internal server error" }] };
     }
   }
@@ -86,6 +90,7 @@ export class ProposalService {
       const proposal = await this.proposalRepository.update(id, {status});
       return { proposal }
     } catch (error) {
+      console.error(error)
       return { errors: [{ error: "Internal server error" }] };
     }
   }

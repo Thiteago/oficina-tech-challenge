@@ -18,6 +18,7 @@ export class ServicesService {
       const service = await this.serviceRepository.create(data);
       return { service };
     }catch (error) {
+      console.error(error)
       return { errors: [{ error: "Internal server error" }] };
     }
   }
@@ -30,6 +31,7 @@ export class ServicesService {
       }
       return { service };
     } catch (error) {
+      console.error(error)
       return { errors: [{ error: "Internal server error" }] };
     }
   }
@@ -39,6 +41,7 @@ export class ServicesService {
       const services = await this.serviceRepository.findAll();
       return { services };
     } catch (error) {
+      console.error(error)
       return { errors: [{ error: "Internal server error" }] };
     }
   }
@@ -55,6 +58,7 @@ export class ServicesService {
       const service = await this.serviceRepository.update(id, data);
       return { service };
     } catch (error) {
+      console.error(error)
       return { errors: [{ error: "Internal server error" }] };
     }
   }
@@ -74,6 +78,7 @@ export class ServicesService {
       }
       return { service };
     } catch (error) {
+      console.error(error)
       return { errors: [{ error: "Internal server error" }] };
     } 
   }
@@ -93,6 +98,7 @@ export class ServicesService {
       }
       return {};
     } catch (error) {
+      console.error(error)
       return { errors: [{ error: "Internal server error" }] };
     }
   }

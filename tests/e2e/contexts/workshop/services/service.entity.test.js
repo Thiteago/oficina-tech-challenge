@@ -18,7 +18,7 @@ describe('Service Entity', () => {
         id: 1,
         name: 'Troca de Óleo',
         description: 'Troca completa de óleo do motor',
-        price: 150.50,
+        price: 150.5,
         createdAt: mockDate,
         updatedAt: mockDate,
         deletedAt: null,
@@ -31,7 +31,7 @@ describe('Service Entity', () => {
       expect(service.id).toBe(1);
       expect(service.name).toBe('Troca de Óleo');
       expect(service.description).toBe('Troca completa de óleo do motor');
-      expect(service.price).toBe(150.50);
+      expect(service.price).toBe(150.5);
       expect(service.createdAt).toBe(mockDate);
       expect(service.updatedAt).toBe(mockDate);
       expect(service.deletedAt).toBeNull();
@@ -43,14 +43,14 @@ describe('Service Entity', () => {
       const serviceData = {
         id: 1,
         name: 'Alinhamento',
-        price: 80.00
+        price: 80
       };
 
       const service = new Service(serviceData);
 
       expect(service.id).toBe(1);
       expect(service.name).toBe('Alinhamento');
-      expect(service.price).toBe(80.00);
+      expect(service.price).toBe(80);
       expect(service.description).toBeUndefined();
       expect(service.createdAt).toBeUndefined();
       expect(service.updatedAt).toBeUndefined();
@@ -423,7 +423,7 @@ describe('Service Entity', () => {
           id: 1,
           name: 'Recurso Complexo',
           quantity: 5,
-          cost: 25.50,
+          cost: 25.5,
           supplier: { id: 1, name: 'Fornecedor' }
         }
       ];
@@ -437,7 +437,7 @@ describe('Service Entity', () => {
       expect(service.serviceResources[0].id).toBe(1);
       expect(service.serviceResources[0].name).toBe('Recurso Complexo');
       expect(service.serviceResources[0].quantity).toBe(5);
-      expect(service.serviceResources[0].cost).toBe(25.50);
+      expect(service.serviceResources[0].cost).toBe(25.5);
       expect(service.serviceResources[0].supplier.name).toBe('Fornecedor');
     });
   });

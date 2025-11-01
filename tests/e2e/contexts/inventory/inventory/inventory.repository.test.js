@@ -55,12 +55,12 @@ describe('InventoryRepository', () => {
       });
 
       expect(result).toHaveLength(2);
-      result.forEach((inventory, index) => {
+      for (const [index, inventory] of result.entries()) {
         expect(inventory).toBeInstanceOf(Inventory);
         expect(inventory.id).toBe(mockInventories[index].id);
         expect(inventory.quantity).toBe(mockInventories[index].quantity);
         expect(inventory.resource).toEqual(mockInventories[index].resource);
-      });
+      }
     });
 
     it('deve retornar array vazio quando não houver inventários', async () => {
@@ -485,9 +485,9 @@ describe('InventoryRepository', () => {
       const result = await inventoryRepository.findAll();
 
       expect(result).toHaveLength(2);
-      result.forEach(item => {
+      for(const item of result){
         expect(item).toBeInstanceOf(Inventory);
-      });
+      }
     });
   });
 });

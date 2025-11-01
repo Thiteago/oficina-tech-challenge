@@ -322,9 +322,9 @@ describe('ProposalRepository', () => {
       });
 
       expect(result).toHaveLength(2);
-      result.forEach(proposal => {
+      for(const proposal of result){
         expect(proposal).toBeInstanceOf(Proposal);
-      });
+      }
     });
 
     it('deve retornar array vazio quando não houver propostas', async () => {

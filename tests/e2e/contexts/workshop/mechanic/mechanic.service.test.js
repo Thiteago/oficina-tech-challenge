@@ -275,13 +275,6 @@ describe('MechanicService', () => {
         status: 'INACTIVE',
       };
 
-      const mockMechanic = {
-        id: 1,
-        userId: 1,
-        user: mockUser,
-        deletedAt: new Date(),
-      };
-
       const mockRestoredMechanic = {
         id: 1,
         userId: 1,
@@ -364,18 +357,6 @@ describe('MechanicService', () => {
     });
 
     it('deve retornar erro se o mecânico já estiver inativo', async () => {
-      const mockUser = {
-        id: 1,
-        status: 'INACTIVE',
-      };
-
-      const mockMechanic = {
-        id: 1,
-        userId: 1,
-        user: mockUser,
-        deletedAt: new Date(),
-      };
-
       const validationErrors = ['Mecânico já está inativo'];
       mockMechanicValidator.validateDelete.mockResolvedValue(validationErrors);
 

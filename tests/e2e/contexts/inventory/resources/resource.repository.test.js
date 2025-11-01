@@ -17,11 +17,9 @@ jest.mock("../../../../../src/shared/infra/database/prisma.js", () => ({
 
 describe('ResourceRepository', () => {
   let resourceRepository;
-  let prismaMock;
 
   beforeEach(() => {
     jest.clearAllMocks();
-    prismaMock = prisma;
     resourceRepository = new ResourceRepository();
   });
 

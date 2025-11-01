@@ -8,7 +8,6 @@ jest.mock('../../../../../src/contexts/identity/auth/infra/prisma/user.repositor
 describe('ClientController', () => {
   let mockReq;
   let mockRes;
-  let mockNext;
 
   beforeEach(() => {
     jest.clearAllMocks();
@@ -24,8 +23,6 @@ describe('ClientController', () => {
       json: jest.fn().mockReturnThis(),
       sendStatus: jest.fn().mockReturnThis()
     };
-
-    mockNext = jest.fn();
   });
 
   describe('create', () => {

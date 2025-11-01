@@ -22,6 +22,7 @@ export class MechanicService {
       const mechanic = await this.mechanicRepository.create({ ...mechanicData, userId: user.id });
       return { mechanic };
     } catch (error) {
+      console.error(error)
       return { errors: [{ error: "Internal server error" }] };
     }
   }
@@ -34,6 +35,7 @@ export class MechanicService {
       }
       return { mechanic };
     } catch (error) {
+      console.error(error)
       return { errors: [{ error: "Internal server error" }] };
     }
   }
@@ -43,6 +45,7 @@ export class MechanicService {
       const mechanics = await this.mechanicRepository.findAll();
       return { mechanics };
     } catch (error) {
+      console.error(error)
       return { errors: [{ error: "Internal server error" }] };
     }
   }
@@ -59,6 +62,7 @@ export class MechanicService {
       const mechanic = await this.mechanicRepository.update(id, data);
       return { mechanic };
     } catch (error) {
+      console.error(error)
       return { errors: [{ error: "Internal server error" }] };
     }
   }
@@ -71,9 +75,10 @@ export class MechanicService {
       if (errors.length > 0) return { errors };
 
       const mechanic = await this.mechanicRepository.restore(id);
-      const user = await this.userRepository.update(mechanic.userId, { status: 'ACTIVE' });
+      await this.userRepository.update(mechanic.userId, { status: 'ACTIVE' });
       return { mechanic };
     } catch (error) {
+      console.error(error)
       return { errors: [{ error: "Internal server error" }] };
     }
   }
@@ -91,6 +96,7 @@ export class MechanicService {
       await this.userRepository.softDelete(mechanic.userId);
       return {};
     } catch (error) {
+      console.error(error)
       return { errors: [{ error: "Internal server error" }] };
     }
   }

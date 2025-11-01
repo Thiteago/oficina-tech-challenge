@@ -85,12 +85,12 @@ describe('Resource Entity', () => {
       const dataWithNegativePrice = {
         id: '123',
         name: 'Negative Price Resource',
-        price: -10.50
+        price: -10.5
       };
 
       const resource = new Resource(dataWithNegativePrice);
 
-      expect(resource.price).toBe(-10.50);
+      expect(resource.price).toBe(-10.5);
     });
   });
 

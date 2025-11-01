@@ -44,8 +44,8 @@ describe('ServiceOrderController', () => {
         createdAt: new Date(),
         updatedAt: new Date(),
         services: [
-          { id: 1, serviceId: 1, service: { id: 1, name: 'Troca de Óleo', price: 150.50 } },
-          { id: 2, serviceId: 2, service: { id: 2, name: 'Troca de Filtro', price: 80.00 } }
+          { id: 1, serviceId: 1, service: { id: 1, name: 'Troca de Óleo', price: 150.5 } },
+          { id: 2, serviceId: 2, service: { id: 2, name: 'Troca de Filtro', price: 80} }
         ],
         status: [{ status: 'RECEIVED' }]
       };
@@ -661,7 +661,7 @@ describe('ServiceOrderController', () => {
       const createdServiceOrder = {
         id: 1,
         ...serviceOrderData,
-        proposal: { id: 1, title: 'Serviço para 1', totalAmount: 230.50 }
+        proposal: { id: 1, title: 'Serviço para 1', totalAmount: 230.5 }
       };
 
       mockReq.body = serviceOrderData;

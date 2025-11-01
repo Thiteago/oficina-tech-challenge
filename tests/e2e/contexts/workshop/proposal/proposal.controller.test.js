@@ -39,7 +39,7 @@ describe('ProposalController', () => {
       const createdProposal = {
         id: 1,
         ...proposalData,
-        totalAmount: 350.50,
+        totalAmount: 350.5,
         status: 'PENDING',
         createdAt: new Date(),
         updatedAt: new Date(),
@@ -115,7 +115,7 @@ describe('ProposalController', () => {
         id: proposalId,
         title: 'Proposta Existente',
         description: 'Descrição da proposta',
-        totalAmount: 350.50,
+        totalAmount: 350.5,
         status: 'PENDING',
         client: { id: 1, name: 'Cliente Teste' },
         serviceOrders: [
@@ -173,7 +173,7 @@ describe('ProposalController', () => {
           id: 1, 
           title: 'Proposta 1', 
           description: 'Descrição 1',
-          totalAmount: 150.50,
+          totalAmount: 150.5,
           status: 'PENDING',
           client: { id: 1, name: 'Cliente 1' },
           serviceOrders: []
@@ -182,7 +182,7 @@ describe('ProposalController', () => {
           id: 2, 
           title: 'Proposta 2', 
           description: 'Descrição 2',
-          totalAmount: 200.00,
+          totalAmount: 200,
           status: 'ACCEPTED',
           client: { id: 2, name: 'Cliente 2' },
           serviceOrders: []
@@ -232,7 +232,7 @@ describe('ProposalController', () => {
         id: proposalId,
         title: 'Proposta Atualizada',
         description: 'Descrição atualizada',
-        totalAmount: 350.50,
+        totalAmount: 350.5,
         status: 'PENDING',
         client: { id: 1, name: 'Cliente Teste' },
         serviceOrders: []
@@ -299,7 +299,7 @@ describe('ProposalController', () => {
         id: proposalId,
         title: 'Proposta Teste',
         description: 'Descrição',
-        totalAmount: 350.50,
+        totalAmount: 350.5,
         status: 'ACCEPTED',
         client: { id: 1, name: 'Cliente Teste' },
         serviceOrders: []

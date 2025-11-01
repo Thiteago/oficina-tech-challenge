@@ -17,11 +17,9 @@ jest.mock("../../../../../src/shared/infra/database/prisma.js", () => ({
 
 describe('StockTransactionRepository', () => {
   let stockTransactionRepository;
-  let prismaMock;
   
   beforeEach(() => {
     stockTransactionRepository = new StockTransactionRepository();
-    prismaMock = prisma;
     StockTransaction.mockClear();
   });
 

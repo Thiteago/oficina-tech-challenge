@@ -31,7 +31,7 @@ describe('ServiceRepository', () => {
       const mockData = {
         name: 'Troca de Óleo',
         description: 'Troca de óleo do motor',
-        price: 150.50,
+        price: 150.5,
         resources: [
           { resourceId: 1, quantity: 2 },
           { resourceId: 2, quantity: 1 }
@@ -42,7 +42,7 @@ describe('ServiceRepository', () => {
         id: 1,
         name: 'Troca de Óleo',
         description: 'Troca de óleo do motor',
-        price: 150.50,
+        price: 150.5,
         createdAt: new Date(),
         updatedAt: new Date(),
         deletedAt: null,
@@ -105,7 +105,7 @@ describe('ServiceRepository', () => {
       const mockData = {
         name: 'Serviço Simples',
         description: 'Descrição do serviço',
-        price: 100.00,
+        price: 100,
         resources: [
           { resourceId: 1 },
           { resourceId: 2, quantity: 0 }
@@ -116,7 +116,7 @@ describe('ServiceRepository', () => {
         id: 1,
         name: 'Serviço Simples',
         description: 'Descrição do serviço',
-        price: 100.00,
+        price: 100,
         createdAt: new Date(),
         updatedAt: new Date(),
         deletedAt: null,
@@ -189,7 +189,7 @@ describe('ServiceRepository', () => {
       const mockData = {
         name: 'Serviço sem Recursos',
         description: 'Descrição',
-        price: 50.00,
+        price: 50,
         resources: [],
       };
 
@@ -197,7 +197,7 @@ describe('ServiceRepository', () => {
         id: 1,
         name: 'Serviço sem Recursos',
         description: 'Descrição',
-        price: 50.00,
+        price: 50,
         createdAt: new Date(),
         updatedAt: new Date(),
         deletedAt: null,
@@ -222,14 +222,14 @@ describe('ServiceRepository', () => {
       const mockData = {
         name: 'Serviço sem Recursos',
         description: 'Descrição',
-        price: 50.00,
+        price: 50,
       };
 
       const mockCreatedService = {
         id: 1,
         name: 'Serviço sem Recursos',
         description: 'Descrição',
-        price: 50.00,
+        price: 50,
         createdAt: new Date(),
         updatedAt: new Date(),
         deletedAt: null,
@@ -239,7 +239,7 @@ describe('ServiceRepository', () => {
 
       mockPrisma.service.create.mockResolvedValue(mockCreatedService);
 
-      const result = await serviceRepository.create(mockData);
+      await serviceRepository.create(mockData);
 
       expect(mockPrisma.service.create).toHaveBeenCalledWith({ data: mockData });
       expect(mockPrisma.serviceResources.create).not.toHaveBeenCalled();
@@ -276,7 +276,7 @@ describe('ServiceRepository', () => {
           id: 1,
           name: serviceName,
           description: 'Troca de óleo do motor',
-          price: 150.50,
+          price: 150.5,
           createdAt: new Date(),
           updatedAt: new Date(),
           deletedAt: null,
@@ -326,7 +326,7 @@ describe('ServiceRepository', () => {
         id: serviceId,
         name: 'Troca de Óleo',
         description: 'Troca de óleo do motor',
-        price: 150.50,
+        price: 150.5,
         createdAt: new Date(),
         updatedAt: new Date(),
         deletedAt: null,
@@ -380,7 +380,7 @@ describe('ServiceRepository', () => {
           id: 1,
           name: 'Troca de Óleo',
           description: 'Troca de óleo do motor',
-          price: 150.50,
+          price: 150.5,
           createdAt: new Date(),
           updatedAt: new Date(),
           deletedAt: null,
@@ -391,7 +391,7 @@ describe('ServiceRepository', () => {
           id: 2,
           name: 'Alinhamento',
           description: 'Alinhamento de direção',
-          price: 80.00,
+          price: 80,
           createdAt: new Date(),
           updatedAt: new Date(),
           deletedAt: null,
@@ -435,14 +435,14 @@ describe('ServiceRepository', () => {
       const serviceId = 1;
       const updateData = {
         name: 'Troca de Óleo Premium',
-        price: 200.00,
+        price: 200,
       };
 
       const mockUpdatedService = {
         id: serviceId,
         name: 'Troca de Óleo Premium',
         description: 'Troca de óleo do motor',
-        price: 200.00,
+        price: 200,
         createdAt: new Date(),
         updatedAt: new Date(),
         deletedAt: null,
@@ -464,14 +464,14 @@ describe('ServiceRepository', () => {
       });
       expect(result).toBeInstanceOf(Service);
       expect(result.name).toBe('Troca de Óleo Premium');
-      expect(result.price).toBe(200.00);
+      expect(result.price).toBe(200);
     });
 
     it('deve atualizar um serviço com recursos - adicionando novos recursos', async () => {
       const serviceId = 1;
       const updateData = {
         name: 'Troca de Óleo Premium',
-        price: 200.00,
+        price: 200,
         resources: [1, 3],
       };
 
@@ -484,7 +484,7 @@ describe('ServiceRepository', () => {
         id: serviceId,
         name: 'Troca de Óleo Premium',
         description: 'Troca de óleo do motor',
-        price: 200.00,
+        price: 200,
         createdAt: new Date(),
         updatedAt: new Date(),
         deletedAt: null,
@@ -540,7 +540,7 @@ describe('ServiceRepository', () => {
       const serviceId = 1;
       const updateData = {
         name: 'Troca de Óleo Premium',
-        price: 200.00,
+        price: 200,
         resources: [1, 2],
       };
 
@@ -553,7 +553,7 @@ describe('ServiceRepository', () => {
         id: serviceId,
         name: 'Troca de Óleo Premium',
         description: 'Troca de óleo do motor',
-        price: 200.00,
+        price: 200,
         createdAt: new Date(),
         updatedAt: new Date(),
         deletedAt: null,
@@ -589,7 +589,7 @@ describe('ServiceRepository', () => {
         id: serviceId,
         name: 'Troca de Óleo',
         description: 'Troca de óleo do motor',
-        price: 150.50,
+        price: 150.5,
         createdAt: new Date(),
         updatedAt: new Date(),
         deletedAt: new Date(),
@@ -629,7 +629,7 @@ describe('ServiceRepository', () => {
         id: serviceId,
         name: 'Troca de Óleo',
         description: 'Troca de óleo do motor',
-        price: 150.50,
+        price: 150.5,
         createdAt: new Date(),
         updatedAt: new Date(),
         deletedAt: null,
@@ -676,7 +676,7 @@ describe('ServiceRepository', () => {
       const mockUpdatedService = {
         id: serviceId,
         name: 'Serviço Existente',
-        price: 100.00,
+        price: 100,
         createdAt: new Date(),
         updatedAt: new Date(),
         deletedAt: null,

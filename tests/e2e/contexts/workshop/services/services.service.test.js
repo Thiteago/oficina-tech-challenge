@@ -38,7 +38,7 @@ describe('ServicesService', () => {
       const mockData = {
         name: 'Troca de Óleo',
         description: 'Troca completa de óleo do motor',
-        price: 150.50,
+        price: 150.5,
         resources: [1, 2],
       };
 
@@ -117,7 +117,7 @@ describe('ServicesService', () => {
         id: 1,
         name: 'Troca de Óleo',
         description: 'Troca completa de óleo do motor',
-        price: 150.50,
+        price: 150.5,
         createdAt: new Date(),
         updatedAt: new Date(),
         deletedAt: null,
@@ -159,7 +159,7 @@ describe('ServicesService', () => {
           id: 1,
           name: 'Troca de Óleo',
           description: 'Troca completa de óleo do motor',
-          price: 150.50,
+          price: 150.5,
           createdAt: new Date(),
           updatedAt: new Date(),
           deletedAt: null,
@@ -170,7 +170,7 @@ describe('ServicesService', () => {
           id: 2,
           name: 'Alinhamento',
           description: 'Alinhamento de direção',
-          price: 80.00,
+          price: 80,
           createdAt: new Date(),
           updatedAt: new Date(),
           deletedAt: null,
@@ -211,7 +211,7 @@ describe('ServicesService', () => {
       const mockData = {
         name: 'Troca de Óleo Premium',
         description: 'Troca completa de óleo premium',
-        price: 200.00,
+        price: 200,
         resources: [1, 3],
       };
 

@@ -246,7 +246,7 @@ describe('Inventory Entity', () => {
     });
 
     it('deve considerar sem estoque quando quantity for 0.0', () => {
-      const inventory = new Inventory({ quantity: 0.0 });
+      const inventory = new Inventory({ quantity: 0 });
       
       expect(inventory.haveStock()).toBe(false);
     });
@@ -281,10 +281,12 @@ describe('Inventory Entity', () => {
         { quantity: '0', expected: false, description: 'não deve ter estoque com quantidade string "0"' }
       ];
 
-      testCases.forEach(({ quantity, expected, description }) => {
+      for (const testCase of testCases) {
+        const { quantity, expected } = testCase;
+        
         const inventory = new Inventory({ quantity });
         expect(inventory.haveStock()).toBe(expected);
-      });
+    }
     });
   });
 

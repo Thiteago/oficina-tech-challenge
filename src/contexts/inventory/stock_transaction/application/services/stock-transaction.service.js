@@ -31,6 +31,7 @@ export class StockTransactionService {
       }
       return { stockTransaction };
     } catch (error) {
+      console.error(error)
       return { errors: [{ error: "Internal server error" }] };
     }
   }
@@ -40,6 +41,7 @@ export class StockTransactionService {
       const stockTransactions = await this.stockTransactionService.findAll();
       return { stockTransactions };
     } catch (error) {
+      console.error(error)
       return { errors: [{ error: "Internal server error" }] };
     }
   }
@@ -59,6 +61,7 @@ export class StockTransactionService {
       }
       return { stockTransaction };
     } catch (error) {
+      console.error(error)
       return { errors: [{ error: "Internal server error" }] };
     }
   }
@@ -89,6 +92,7 @@ export class StockTransactionService {
         }
       }
     } catch (error) {
+      console.error(error)
       return { errors: [{ error: "Internal server error" }] };
     }
   }
