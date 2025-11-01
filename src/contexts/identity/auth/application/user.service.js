@@ -1,9 +1,8 @@
-import { UserRepository } from "../infra/prisma/user.repository.js";
 import { UserValidator } from "./validators/user.validator.js";
 
 export class UserService {
-  constructor(){
-    this.userRepository = new UserRepository();
+  constructor(userRepository){
+    this.userRepository = userRepository;
     this.errors = [];
   }
 

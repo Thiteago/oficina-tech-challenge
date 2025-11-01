@@ -1,4 +1,4 @@
-import { User } from '../../../../../src/contexts/identity/auth/domain/entities/user.entity';
+import { User } from '../../../../../../src/contexts/identity/auth/domain/entities/user.entity';
 
 describe('User Entity', () => {
   describe('Constructor', () => {
