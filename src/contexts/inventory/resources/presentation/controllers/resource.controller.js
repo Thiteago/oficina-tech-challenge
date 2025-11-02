@@ -50,7 +50,7 @@ export class ResourceController {
   static async delete(req, res) {
     try {
       const {errors} = await resourceService.delete(req.params.id);
-      if (errors) return res.status(400).json({ error: errors });
+      if (errors?.length > 0) return res.status(400).json({ error: errors });
       return res.sendStatus(204);
     } catch (error) {
       console.error(error)

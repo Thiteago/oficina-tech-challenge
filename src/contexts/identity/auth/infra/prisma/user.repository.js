@@ -35,6 +35,11 @@ export class UserRepository {
     return user ? new User(user) : null;
   }
 
+  async findAll(){
+    const users = await prisma.user.findMany();
+    return users.map(user => new User(user)) || [];
+  }
+
   async findByToken(token) {
     const storedToken = await prisma.refreshToken.findUnique({ where: { token }, include: { user: true } });
     if(!storedToken){

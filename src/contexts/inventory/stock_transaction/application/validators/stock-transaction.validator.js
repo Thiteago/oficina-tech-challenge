@@ -61,7 +61,7 @@ export class StockTransactionValidator {
       this.errors.push("Transação de estoque não existente");
     }
 
-    return errors;
+    return this.errors;
   }
 
   async validateType(item){

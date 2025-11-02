@@ -78,6 +78,7 @@ export class ResourceService {
       }
 
       await this.resourceRepository.softDelete(id);    
+      return { errors }
     } catch (error) {
       console.error(error)
       return { errors: [{ error: "Internal server error" }] };

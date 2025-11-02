@@ -90,6 +90,9 @@ export class ClientRepository {
           documentType: data.documentType ?? existingClient.documentType,
           addressId,
         },
+        include: {
+          address: true
+        }
       });
   
       return new Client(updatedClient);

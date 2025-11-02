@@ -71,6 +71,7 @@ export class ClientValidator{
   }
 
   async validateUptade(clientId) {
+    await this.validateUserFields();
     await this.validateGet(clientId);
     if (this.errors.length > 0) return this.errors;
 
@@ -102,6 +103,11 @@ export class ClientValidator{
       }
     }
     return this.errors;
+  }
+
+  async validateUserFields(){
+    const { name, email, password} = this.data
+    if(name || email || password) this.errors.push("Dados de usuário informados, por favor, utilize a rota adequada.")
   }
 
   async validateRestore(id) {

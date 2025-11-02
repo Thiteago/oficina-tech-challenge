@@ -2,7 +2,7 @@ import { UserValidator } from '../../../../identity/auth/application/validators/
 
 export class MechanicValidator {
   constructor(data, mechanicRepository, userRepository) {
-    this.data = data;
+    this.data = data || {};
     this.mechanicRepository = mechanicRepository;
     this.userRepository = userRepository;
     this.errors = [];
@@ -27,6 +27,7 @@ export class MechanicValidator {
   }
 
   async validateUpdate(id) {
+    await this.validateUserFields();
     const { userId, createdAt, updatedAt, deletedAt } = this.data;
 
     if (userId || createdAt || updatedAt || deletedAt) {
@@ -46,6 +47,11 @@ export class MechanicValidator {
     }
 
     return this.errors;
+  }
+
+  async validateUserFields(){
+    const { name, email, password} = this.data
+    if(name || email || password) this.errors.push("Dados de usuário informados, por favor, utilize a rota adequada.")
   }
 
   async validateRestore(id) {
