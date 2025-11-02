@@ -1,21 +1,27 @@
 import prisma from "../../../../../shared//infra/database/prisma.js";
 import { Client } from "../../domain/entities/client.entity.js";
+import bcrypt from "bcryptjs";
 
 export class ClientRepository {
   async create(data) {
-    const { phone, document, documentType, userId, address } = data;
+    const { phone, document, documentType, user, address } = data;
 
     const result = await prisma.$transaction(async (transaction) => {
-      await transaction.user.update({
-        where: { id: userId },
-        data: { role: "CLIENT" },
+      const passwordHash = await bcrypt.hash(user.password, 10);
+      const newUser = await transaction.user.create({
+        data: {
+          email: user.email,
+          name: user.name,
+          password: passwordHash,
+          role: "CLIENT",
+        },
       });
 
       const createData = {
         phone,
         document,
         documentType,
-        user: { connect: { id: userId } },
+        user: { connect: { id: newUser.id } },
       };
 
       if (address) {

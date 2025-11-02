@@ -1,5 +1,6 @@
 import { CPF } from '../../domain/value-objects/cpf.vo.js';
 import { CNPJ } from '../../domain/value-objects/cnpj.vo.js';
+import { UserValidator } from '../../../../identity/auth/application/validators/user.validator.js';
 
 export class ClientValidator{
   constructor(userRepository, clientRepository, data){
@@ -10,23 +11,12 @@ export class ClientValidator{
   }
 
   async validateBase() {
-    const { phone, document, documentType, userId } = this.data;
+    const { phone, document, documentType, user } = this.data;
 
     if (!phone) this.errors.push("Telefone é obrigatório");
     if (!document) this.errors.push("Documento é obrigatório");
     if (!documentType) this.errors.push("Tipo de documento é obrigatório");
-    if (!userId) this.errors.push("ID do usuário é obrigatório");
-
-    if (userId) {
-      const existingUser = await this.userRepository.findById(userId);
-      if (!existingUser) this.errors.push("Usuário não encontrado");
-      if (existingUser && existingUser.status === 'INACTIVE') {
-        this.errors.push("Usuário está inativo");
-      }
-      if (existingUser?.client) {
-        this.errors.push("Usuário já está associado a um cliente");
-      }
-    }
+    if (!user) this.errors.push("Dados do usuário são obrigatórios");
     return this.errors;
   }
 
@@ -48,8 +38,18 @@ export class ClientValidator{
   async validateCreate() {
     await this.validateBase();
     if (this.errors.length > 0) return this.errors;
+    
+    const { document, documentType, user } = this.data;
 
-    const { document, documentType } = this.data;
+    if (user) {
+      const userData = { ...user, role: 'CLIENT' };
+      const userValidator = new UserValidator(this.userRepository, userData);
+      const userErrors = await userValidator.validateCreate();
+      
+      if (userErrors.length > 0) {
+        this.errors.push(...userErrors);
+      }
+    }
 
     if (document && documentType) {
       const clientWithSameDocument = await this.clientRepository.findByDocumentAndType(document, documentType);
