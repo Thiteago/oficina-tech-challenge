@@ -40,7 +40,7 @@ export class VehicleService {
   }
 
   async restore(id) {
-    const validator = new VehicleValidator(this.vehicleRepository, this.clientRepository);
+    const validator = new VehicleValidator({}, this.vehicleRepository, this.clientRepository);
     const errors = await validator.validateRestore(id);
 
     if (errors && errors.length > 0) return { errors };
@@ -50,9 +50,10 @@ export class VehicleService {
   }
 
   async delete(id) {
-    const validator = new VehicleValidator(this.vehicleRepository, this.clientRepository);
+    const validator = new VehicleValidator({}, this.vehicleRepository, this.clientRepository);
     const errors = await validator.validateDelete(id);
     if (errors && errors.length > 0) return { errors };
     await this.vehicleRepository.softDelete(id);
+    return { errors };
   }
 }

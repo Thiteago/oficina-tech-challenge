@@ -95,4 +95,14 @@ export class UserService {
       return { status: 500, error: "Internal server error" };
     }
   }
+
+  async listUsers(){
+    try{
+      const users = await this.userRepository.findAll()
+      return { users };
+    } catch(error) {
+      console.error(error);
+      return { errors: [{ error: "Internal server error "}]}
+    }
+  }
 }

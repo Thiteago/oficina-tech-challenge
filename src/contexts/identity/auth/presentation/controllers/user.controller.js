@@ -59,6 +59,16 @@ export class UserController {
     }
   }
 
+  static async listUsers(req, res) {
+    try{
+      const users = await userService.listUsers();
+      return res.status(200).json(users)
+    } catch( error ) {
+      console.error(error)
+      return res.status(500).json({ error: "Internal server error" });
+    }
+  }
+
   static handleServiceErrors(result, res) {
     if (Array.isArray(result) && result?.length > 0) {
       const { status, error } = result[0]; 
