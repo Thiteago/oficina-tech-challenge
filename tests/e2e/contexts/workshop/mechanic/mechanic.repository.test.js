@@ -3,12 +3,20 @@ import { Mechanic } from '../../../../../src/contexts/workshop/mechanic/domain/e
 import prisma from "../../../../../src/shared/infra/database/prisma.js";
 
 jest.mock('../../../../../src/shared/infra/database/prisma.js', () => ({
+  $transaction: jest.fn(),
+  user: {
+    create: jest.fn(),
+  },
   mechanic: {
     create: jest.fn(),
     findUnique: jest.fn(),
     findMany: jest.fn(),
     update: jest.fn(),
   },
+}));
+
+jest.mock('bcryptjs', () => ({
+  hash: jest.fn().mockResolvedValue('hashed_password'),
 }));
 
 describe('MechanicRepository', () => {
@@ -22,33 +30,72 @@ describe('MechanicRepository', () => {
   });
 
   describe('create', () => {
-    it('deve criar um mecânico com sucesso', async () => {
+    it('deve criar um mecânico com usuário com sucesso', async () => {
       const mockData = {
-        name: 'João Silva',
         specialization: 'Motor',
         experience: 5,
-        userId: 1
-      };
-
-      const mockCreatedMechanic = {
-        id: 1,
-        ...mockData,
-        createdAt: new Date(),
-        updatedAt: new Date(),
-        deletedAt: null,
         user: {
-          id: 1,
           name: 'João Silva',
-          email: 'joao@email.com'
+          email: 'joao@email.com',
+          password: 'plain_password'
         }
       };
 
-      mockPrisma.mechanic.create.mockResolvedValue(mockCreatedMechanic);
+      const mockCreatedUser = {
+        id: 'user-1',
+        name: 'João Silva',
+        email: 'joao@email.com',
+        role: 'MECHANIC',
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      };
+
+      const mockCreatedMechanic = {
+        id: 'mechanic-1',
+        specialization: 'Motor',
+        experience: 5,
+        userId: 'user-1',
+        createdAt: new Date(),
+        updatedAt: new Date(),
+        deletedAt: null,
+        user: mockCreatedUser,
+        serviceOrders: []
+      };
+
+      const mockTransaction = {
+        user: {
+          create: jest.fn().mockResolvedValue(mockCreatedUser),
+        },
+        mechanic: {
+          create: jest.fn().mockResolvedValue(mockCreatedMechanic),
+        },
+      };
+
+      mockPrisma.$transaction.mockImplementation(async (callback) => {
+        return await callback(mockTransaction);
+      });
 
       const result = await mechanicRepository.create(mockData);
 
-      expect(mockPrisma.mechanic.create).toHaveBeenCalledWith({
-        data: mockData
+      expect(mockPrisma.$transaction).toHaveBeenCalledTimes(1);
+      expect(mockTransaction.user.create).toHaveBeenCalledWith({
+        data: {
+          email: mockData.user.email,
+          name: mockData.user.name,
+          password: 'hashed_password',
+          role: 'MECHANIC',
+        },
+      });
+      expect(mockTransaction.mechanic.create).toHaveBeenCalledWith({
+        data: {
+          specialization: mockData.specialization,
+          experience: mockData.experience,
+          user: { connect: { id: 'user-1' } },
+        },
+        include: {
+          user: true,
+          serviceOrders: true,
+        },
       });
       expect(result).toBeInstanceOf(Mechanic);
       expect(result).toEqual(new Mechanic(mockCreatedMechanic));
@@ -56,17 +103,19 @@ describe('MechanicRepository', () => {
 
     it('deve lidar com erro ao criar mecânico', async () => {
       const mockData = {
-        name: 'João Silva',
-        specialization: 'Motor'
+        specialization: 'Motor',
+        user: {
+          name: 'João Silva',
+          email: 'joao@email.com',
+          password: 'plain_password'
+        }
       };
 
       const mockError = new Error('Erro de banco de dados');
-      mockPrisma.mechanic.create.mockRejectedValue(mockError);
+      
+      mockPrisma.$transaction.mockRejectedValue(mockError);
 
       await expect(mechanicRepository.create(mockData)).rejects.toThrow('Erro de banco de dados');
-      expect(mockPrisma.mechanic.create).toHaveBeenCalledWith({
-        data: mockData
-      });
     });
   });
 
@@ -74,7 +123,6 @@ describe('MechanicRepository', () => {
     it('deve retornar um mecânico existente', async () => {
       const mockMechanic = {
         id: 1,
-        name: 'João Silva',
         specialization: 'Motor',
         experience: 5,
         userId: 1,
@@ -118,7 +166,6 @@ describe('MechanicRepository', () => {
       const mockMechanics = [
         {
           id: 1,
-          name: 'João Silva',
           specialization: 'Motor',
           experience: 5,
           userId: 1,
@@ -133,7 +180,6 @@ describe('MechanicRepository', () => {
         },
         {
           id: 2,
-          name: 'Maria Santos',
           specialization: 'Elétrica',
           experience: 3,
           userId: 2,
@@ -176,7 +222,6 @@ describe('MechanicRepository', () => {
   describe('update', () => {
     it('deve atualizar um mecânico com sucesso', async () => {
       const mockData = {
-        name: 'João Silva Atualizado',
         specialization: 'Suspensão',
         experience: 6
       };
@@ -204,7 +249,7 @@ describe('MechanicRepository', () => {
 
     it('deve lidar com erro ao atualizar mecânico inexistente', async () => {
       const mockData = {
-        name: 'João Silva Atualizado'
+        specialization: 'Suspensão'
       };
 
       mockPrisma.mechanic.update.mockRejectedValue(new Error('Mecânico não encontrado'));
@@ -222,7 +267,6 @@ describe('MechanicRepository', () => {
     it('deve realizar soft delete de um mecânico', async () => {
       const mockDeletedMechanic = {
         id: 1,
-        name: 'João Silva',
         specialization: 'Motor',
         deletedAt: new Date()
       };
@@ -254,7 +298,6 @@ describe('MechanicRepository', () => {
     it('deve retornar um mecânico mesmo quando deletado', async () => {
       const mockMechanic = {
         id: 1,
-        name: 'João Silva',
         specialization: 'Motor',
         deletedAt: new Date()
       };
@@ -285,7 +328,6 @@ describe('MechanicRepository', () => {
     it('deve restaurar um mecânico deletado', async () => {
       const mockRestoredMechanic = {
         id: 1,
-        name: 'João Silva',
         specialization: 'Motor',
         deletedAt: null
       };

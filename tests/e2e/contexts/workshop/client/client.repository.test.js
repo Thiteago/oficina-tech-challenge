@@ -43,14 +43,17 @@ describe('ClientRepository', () => {
         phone: '11999999999',
         document: '12345678900',
         documentType: 'CPF',
-        userId: 'user-1',
+        user: {
+          name: 'John Doe',
+          email: 'user@example.com',
+          password: 'securepassword',
+        }
       };
 
       const createdClient = {
         id: 'client-1',
         ...clientData,
         address: null,
-        user: { id: 'user-1', name: 'John Doe' },
         createdAt: new Date(),
         updatedAt: new Date(),
       };
@@ -58,7 +61,7 @@ describe('ClientRepository', () => {
       mockPrisma.$transaction.mockImplementation(async (callback) => {
         return await callback({
           user: {
-            update: jest.fn().mockResolvedValue({}),
+            create: jest.fn().mockResolvedValue(clientData.user),
           },
           client: {
             create: jest.fn().mockResolvedValue(createdClient),
@@ -79,7 +82,11 @@ describe('ClientRepository', () => {
         phone: '11999999999',
         document: '12345678900',
         documentType: 'CPF',
-        userId: 'user-1',
+        user: {
+          name: 'John Doe',
+          email: 'user@example.com',
+          password: 'securepassword',
+        },
         address: {
           street: 'Rua Teste',
           number: '123',
@@ -91,48 +98,58 @@ describe('ClientRepository', () => {
           country: 'Brasil',
         },
       };
-
-      const createdClient = {
-        id: 'client-1',
-        ...clientData,
-        address: {
-          id: 'address-1',
-          ...clientData.address,
-        },
-        user: { id: 'user-1', name: 'John Doe' },
+    
+      const createdUser = {
+        id: 'user-1',
+        ...clientData.user,
+        role: 'CLIENT',
         createdAt: new Date(),
         updatedAt: new Date(),
       };
-
+    
+      const createdClient = {
+        id: 'client-1',
+        phone: clientData.phone,
+        document: clientData.document,
+        documentType: clientData.documentType,
+        userId: createdUser.id,
+        address: {
+          id: 'address-1',
+          ...clientData.address,
+          clientId: 'client-1',
+          createdAt: new Date(),
+          updatedAt: new Date(),
+        },
+        user: createdUser,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      };
+    
       const mockTransaction = {
         user: {
-          update: jest.fn().mockResolvedValue({}),
+          create: jest.fn().mockResolvedValue(createdUser),
         },
         client: {
           create: jest.fn().mockResolvedValue(createdClient),
         },
-        address: {
-          create: jest.fn(),
-        },
       };
-
+    
       mockPrisma.$transaction.mockImplementation(async (callback) => {
         return await callback(mockTransaction);
       });
-
+    
       const result = await clientRepository.create(clientData);
-
+    
       expect(mockPrisma.$transaction).toHaveBeenCalledTimes(1);
-      expect(mockTransaction.user.update).toHaveBeenCalledWith({
-        where: { id: clientData.userId },
-        data: { role: 'CLIENT' },
-      });
+      
+      expect(mockTransaction.user.create).toHaveBeenCalledTimes(1);
+    
       expect(mockTransaction.client.create).toHaveBeenCalledWith({
         data: {
           phone: clientData.phone,
           document: clientData.document,
           documentType: clientData.documentType,
-          user: { connect: { id: clientData.userId } },
+          user: { connect: { id: 'user-1' } },
           address: {
             create: clientData.address,
           },
@@ -142,8 +159,11 @@ describe('ClientRepository', () => {
           user: true,
         },
       });
+
       expect(result).toBeInstanceOf(Client);
       expect(result.address.street).toBe(clientData.address.street);
+      expect(result.user.email).toBe(clientData.user.email);
+      expect(result.user.role).toBe('CLIENT');
     });
 
     it('deve lançar erro se a transação falhar', async () => {

@@ -1,5 +1,4 @@
 import { MechanicValidator } from '../validators/mechanic.validator.js';
-import { UserValidator } from '../../../../identity/auth/application/validators/user.validator.js';
 
 export class MechanicService {
   constructor(mechanicRepository, userRepository) {
@@ -9,18 +8,15 @@ export class MechanicService {
 
   async create(data) {
     try {
-      const userValidator = new UserValidator(this.userRepository, data);
-      const errors = await userValidator.validateCreate(["role"]);
+      const mechanicValidator = new MechanicValidator(data, this.mechanicRepository,this.userRepository);
+      const errors = await mechanicValidator.validateCreate();
 
       if (errors.length > 0) {
         return { errors };
       }
 
-      const { email, name, password, ...mechanicData } = data;
-      const role = 'MECHANIC';
-      const user = await this.userRepository.create({ email, name, password, role });
-      const mechanic = await this.mechanicRepository.create({ ...mechanicData, userId: user.id });
-      return { mechanic };
+      const newMechanic = await this.mechanicRepository.create(data);
+      return { mechanic: newMechanic };
     } catch (error) {
       console.error(error)
       return { errors: [{ error: "Internal server error" }] };
@@ -52,7 +48,7 @@ export class MechanicService {
 
   async update(id, data) {
     try{
-      const validator = new MechanicValidator(data, this.mechanicRepository);
+      const validator = new MechanicValidator(data, this.mechanicRepository, this.userRepository);
       const errors = await validator.validateUpdate(id);
 
       if (errors.length > 0) {
@@ -69,7 +65,7 @@ export class MechanicService {
 
   async restore(id) {
     try {
-      const validator = new MechanicValidator({}, this.mechanicRepository);
+      const validator = new MechanicValidator({}, this.mechanicRepository, this.userRepository);
       const errors = await validator.validateRestore(id);
 
       if (errors.length > 0) return { errors };
@@ -85,7 +81,7 @@ export class MechanicService {
 
   async delete(id) {
     try {
-      const validator = new MechanicValidator({}, this.mechanicRepository);
+      const validator = new MechanicValidator({}, this.mechanicRepository, this.userRepository);
       const errors = await validator.validateDelete(id);
       if (errors.length > 0) {
         return { errors };

@@ -1,10 +1,36 @@
 import prisma from "../../../../../shared/infra/database/prisma.js";
 import { Mechanic } from "../../domain/entities/mechanic.entity.js";
+import bcrypt from "bcryptjs";
 
 export class MechanicRepository {
   async create(data) {
-    const mechanic = await prisma.mechanic.create({ data });
-    return new Mechanic(mechanic);
+    const { user, ...mechanicData } = data;
+    
+    const result = await prisma.$transaction(async (transaction) => {
+      const passwordHash = await bcrypt.hash(user.password, 10);
+      const newUser = await transaction.user.create({
+        data: {
+          email: user.email,
+          name: user.name,
+          password: passwordHash,
+          role: "MECHANIC",
+        },
+      });
+
+      const mechanic = await transaction.mechanic.create({
+        data: {
+          ...mechanicData,
+          user: { connect: { id: newUser.id } },
+        },
+        include: {
+          user: true,
+          serviceOrders: true,
+        },
+      });
+      return mechanic;
+    });
+
+    return new Mechanic(result);
   }
 
   async findById(id) {

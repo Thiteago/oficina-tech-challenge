@@ -1,9 +1,7 @@
 import { MechanicService } from '../../../../../src/contexts/workshop/mechanic/application/services/mechanic.service.js';
 import { MechanicValidator } from '../../../../../src/contexts/workshop/mechanic/application/validators/mechanic.validator.js';
-import { UserValidator } from '../../../../../src/contexts/identity/auth/application/validators/user.validator.js';
 
 jest.mock('../../../../../src/contexts/workshop/mechanic/application/validators/mechanic.validator.js');
-jest.mock('../../../../../src/contexts/identity/auth/application/validators/user.validator.js');
 
 const mockMechanicRepository = {
   create: jest.fn(),
@@ -21,16 +19,12 @@ const mockUserRepository = {
   findByEmail: jest.fn(),
   findById: jest.fn(),
 };
-    
 
 const mockMechanicValidator = {
+  validateCreate: jest.fn(),
   validateUpdate: jest.fn(),
   validateRestore: jest.fn(),
   validateDelete: jest.fn(),
-};
-
-const mockUserValidator = {
-  validateCreate: jest.fn(),
 };
 
 describe('MechanicService', () => {
@@ -39,74 +33,83 @@ describe('MechanicService', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     MechanicValidator.mockImplementation(() => mockMechanicValidator);
-    UserValidator.mockImplementation(() => mockUserValidator);
     mechanicService = new MechanicService(mockMechanicRepository, mockUserRepository);
   });
 
   describe('create', () => {
     it('deve criar um mecânico com sucesso', async () => {
       const mockData = {
-        email: 'mechanic@example.com',
-        name: 'John Mechanic',
-        password: 'password123',
+        user: {
+          email: 'mechanic@example.com',
+          name: 'John Mechanic',
+          password: 'password123',
+        },
+        specialization: 'Motor',
+        experience: 5,
       };
 
-      const mockUser = {
-        id: 1,
-        email: mockData.email,
-        name: mockData.name,
-        password: mockData.password,
-        role: 'MECHANIC',
-        status: 'ACTIVE',
-        createdAt: new Date(),
-        updatedAt: new Date(),
-      };
-
-      const mockMechanic = {
+      const mockCreatedMechanic = {
         id: 1,
         userId: 1,
-        user: mockUser,
+        specialization: 'Motor',
+        experience: 5,
+        user: {
+          id: 1,
+          email: 'mechanic@example.com',
+          name: 'John Mechanic',
+          role: 'MECHANIC',
+        },
         createdAt: new Date(),
         updatedAt: new Date(),
         deletedAt: null,
         serviceOrders: [],
       };
 
-      mockUserValidator.validateCreate.mockResolvedValue([]);
-      mockUserRepository.create.mockResolvedValue(mockUser);
-      mockMechanicRepository.create.mockResolvedValue(mockMechanic);
+      mockMechanicValidator.validateCreate.mockResolvedValue([]);
+      mockMechanicRepository.create.mockResolvedValue(mockCreatedMechanic);
 
       const result = await mechanicService.create(mockData);
 
-      expect(mockUserValidator.validateCreate).toHaveBeenCalledWith(['role']);
-      expect(mockUserRepository.create).toHaveBeenCalledWith({
-        email: mockData.email,
-        name: mockData.name,
-        password: mockData.password,
-        role: 'MECHANIC',
-      });
-      expect(mockMechanicRepository.create).toHaveBeenCalledWith({
-        userId: 1,
-      });
-      expect(result).toEqual({ mechanic: mockMechanic });
+      expect(MechanicValidator).toHaveBeenCalledWith(mockData, mockMechanicRepository, mockUserRepository);
+      expect(mockMechanicValidator.validateCreate).toHaveBeenCalled();
+      expect(mockMechanicRepository.create).toHaveBeenCalledWith(mockData);
+      expect(result).toEqual({ mechanic: mockCreatedMechanic });
     });
 
-    it('deve retornar erros se a validação do usuário falhar', async () => {
+    it('deve retornar erros se a validação falhar', async () => {
       const mockData = {
-        email: 'invalid-email',
-        name: 'John Mechanic',
-        password: 'password123',
+        user: {
+          email: 'invalid-email',
+          name: 'John Mechanic',
+          password: 'password123',
+        },
       };
 
       const validationErrors = ['E-mail inválido'];
-      mockUserValidator.validateCreate.mockResolvedValue(validationErrors);
+      mockMechanicValidator.validateCreate.mockResolvedValue(validationErrors);
 
       const result = await mechanicService.create(mockData);
 
-      expect(mockUserValidator.validateCreate).toHaveBeenCalledWith(['role']);
-      expect(mockUserRepository.create).not.toHaveBeenCalled();
+      expect(mockMechanicValidator.validateCreate).toHaveBeenCalled();
       expect(mockMechanicRepository.create).not.toHaveBeenCalled();
       expect(result).toEqual({ errors: validationErrors });
+    });
+
+    it('deve lidar com erro interno do servidor', async () => {
+      const mockData = {
+        user: {
+          email: 'mechanic@example.com',
+          name: 'John Mechanic',
+          password: 'password123',
+        },
+      };
+
+      mockMechanicValidator.validateCreate.mockResolvedValue([]);
+      mockMechanicRepository.create.mockRejectedValue(new Error('Database error'));
+
+      const result = await mechanicService.create(mockData);
+
+      expect(result).toEqual({ errors: [{ error: "Internal server error" }] });
     });
   });
 
@@ -145,6 +148,14 @@ describe('MechanicService', () => {
 
       expect(mockMechanicRepository.findById).toHaveBeenCalledWith(1);
       expect(result).toEqual({ errors: ['Mecânico não encontrado'] });
+    });
+
+    it('deve lidar com erro interno do servidor', async () => {
+      mockMechanicRepository.findById.mockRejectedValue(new Error('Database error'));
+
+      const result = await mechanicService.get(1);
+
+      expect(result).toEqual({ errors: [{ error: "Internal server error" }] });
     });
   });
 
@@ -201,11 +212,20 @@ describe('MechanicService', () => {
       expect(mockMechanicRepository.findAll).toHaveBeenCalled();
       expect(result).toEqual({ mechanics: [] });
     });
+
+    it('deve lidar com erro interno do servidor', async () => {
+      mockMechanicRepository.findAll.mockRejectedValue(new Error('Database error'));
+
+      const result = await mechanicService.list();
+
+      expect(result).toEqual({ errors: [{ error: "Internal server error" }] });
+    });
   });
 
   describe('update', () => {
     it('deve atualizar um mecânico com sucesso', async () => {
       const mockData = {
+        specialization: 'Suspensão',
       };
 
       const mockUser = {
@@ -219,6 +239,7 @@ describe('MechanicService', () => {
         id: 1,
         userId: 1,
         user: mockUser,
+        specialization: 'Suspensão',
         createdAt: new Date(),
         updatedAt: new Date(),
         deletedAt: null,
@@ -230,7 +251,7 @@ describe('MechanicService', () => {
 
       const result = await mechanicService.update(1, mockData);
 
-      expect(MechanicValidator).toHaveBeenCalledWith(mockData, mockMechanicRepository);
+      expect(MechanicValidator).toHaveBeenCalledWith(mockData, mockMechanicRepository, mockUserRepository);
       expect(mockMechanicValidator.validateUpdate).toHaveBeenCalledWith(1);
       expect(mockMechanicRepository.update).toHaveBeenCalledWith(1, mockData);
       expect(result).toEqual({ mechanic: mockUpdatedMechanic });
@@ -249,19 +270,15 @@ describe('MechanicService', () => {
       expect(result).toEqual({ errors: validationErrors });
     });
 
-    it('deve impedir atualização de campos protegidos', async () => {
-      const mockData = {
-        userId: 2,
-        createdAt: new Date(),
-      };
+    it('deve lidar com erro interno do servidor', async () => {
+      const mockData = {};
 
-      const validationErrors = ['Não é possível alterar o userId do mecânico'];
-      mockMechanicValidator.validateUpdate.mockResolvedValue(validationErrors);
+      mockMechanicValidator.validateUpdate.mockResolvedValue([]);
+      mockMechanicRepository.update.mockRejectedValue(new Error('Database error'));
 
       const result = await mechanicService.update(1, mockData);
 
-      expect(mockMechanicValidator.validateUpdate).toHaveBeenCalledWith(1);
-      expect(result).toEqual({ errors: validationErrors });
+      expect(result).toEqual({ errors: [{ error: "Internal server error" }] });
     });
   });
 
@@ -282,18 +299,13 @@ describe('MechanicService', () => {
         deletedAt: null,
       };
 
-      const mockUpdatedUser = {
-        ...mockUser,
-        status: 'ACTIVE',
-      };
-
       mockMechanicValidator.validateRestore.mockResolvedValue([]);
       mockMechanicRepository.restore.mockResolvedValue(mockRestoredMechanic);
-      mockUserRepository.update.mockResolvedValue(mockUpdatedUser);
+      mockUserRepository.update.mockResolvedValue();
 
       const result = await mechanicService.restore(1);
 
-      expect(MechanicValidator).toHaveBeenCalledWith({}, mockMechanicRepository);
+      expect(MechanicValidator).toHaveBeenCalledWith({}, mockMechanicRepository, mockUserRepository);
       expect(mockMechanicValidator.validateRestore).toHaveBeenCalledWith(1);
       expect(mockMechanicRepository.restore).toHaveBeenCalledWith(1);
       expect(mockUserRepository.update).toHaveBeenCalledWith(1, { status: 'ACTIVE' });
@@ -309,6 +321,15 @@ describe('MechanicService', () => {
       expect(mockMechanicValidator.validateRestore).toHaveBeenCalledWith(1);
       expect(mockMechanicRepository.restore).not.toHaveBeenCalled();
       expect(result).toEqual({ errors: validationErrors });
+    });
+
+    it('deve lidar com erro interno do servidor', async () => {
+      mockMechanicValidator.validateRestore.mockResolvedValue([]);
+      mockMechanicRepository.restore.mockRejectedValue(new Error('Database error'));
+
+      const result = await mechanicService.restore(1);
+
+      expect(result).toEqual({ errors: [{ error: "Internal server error" }] });
     });
   });
 
@@ -337,7 +358,7 @@ describe('MechanicService', () => {
 
       const result = await mechanicService.delete(1);
 
-      expect(MechanicValidator).toHaveBeenCalledWith({}, mockMechanicRepository);
+      expect(MechanicValidator).toHaveBeenCalledWith({}, mockMechanicRepository, mockUserRepository);
       expect(mockMechanicValidator.validateDelete).toHaveBeenCalledWith(1);
       expect(mockMechanicRepository.findById).toHaveBeenCalledWith(1);
       expect(mockMechanicRepository.softDelete).toHaveBeenCalledWith(1);
@@ -356,80 +377,13 @@ describe('MechanicService', () => {
       expect(result).toEqual({ errors: validationErrors });
     });
 
-    it('deve retornar erro se o mecânico já estiver inativo', async () => {
-      const validationErrors = ['Mecânico já está inativo'];
-      mockMechanicValidator.validateDelete.mockResolvedValue(validationErrors);
+    it('deve lidar com erro interno do servidor', async () => {
+      mockMechanicValidator.validateDelete.mockResolvedValue([]);
+      mockMechanicRepository.findById.mockRejectedValue(new Error('Database error'));
 
       const result = await mechanicService.delete(1);
 
-      expect(result).toEqual({ errors: validationErrors });
-    });
-  });
-
-  describe('Integração com User', () => {
-    it('deve garantir que o mecânico tenha referência ao usuário correto', async () => {
-      const mockUser = {
-        id: 1,
-        email: 'mechanic@example.com',
-        name: 'John Mechanic',
-        role: 'MECHANIC',
-        status: 'ACTIVE',
-        createdAt: new Date(),
-        updatedAt: new Date(),
-      };
-
-      const mockMechanic = {
-        id: 1,
-        userId: 1,
-        user: mockUser,
-        createdAt: new Date(),
-        updatedAt: new Date(),
-        deletedAt: null,
-        serviceOrders: [],
-      };
-
-      mockMechanicRepository.findById.mockResolvedValue(mockMechanic);
-
-      const result = await mechanicService.get(1);
-
-      expect(result.mechanic.userId).toBe(1);
-      expect(result.mechanic.user.id).toBe(1);
-      expect(result.mechanic.user.email).toBe('mechanic@example.com');
-      expect(result.mechanic.user.role).toBe('MECHANIC');
-    });
-
-    it('deve manter a estrutura correta do mecânico sem dados de usuário duplicados', async () => {
-      const mockUser = {
-        id: 1,
-        email: 'mechanic@example.com',
-        name: 'John Mechanic',
-      };
-
-      const mockMechanic = {
-        id: 1,
-        userId: 1,
-        user: mockUser,
-        createdAt: new Date(),
-        updatedAt: new Date(),
-        deletedAt: null,
-        serviceOrders: [],
-      };
-
-      mockMechanicRepository.findById.mockResolvedValue(mockMechanic);
-
-      const result = await mechanicService.get(1);
-
-      expect(result.mechanic.id).toBeDefined();
-      expect(result.mechanic.userId).toBeDefined();
-      expect(result.mechanic.user).toBeDefined();
-      expect(result.mechanic.createdAt).toBeDefined();
-      expect(result.mechanic.updatedAt).toBeDefined();
-      
-      expect(result.mechanic.user.email).toBeDefined();
-      expect(result.mechanic.user.name).toBeDefined();
-      
-      expect(result.mechanic.name).toBeUndefined();
-      expect(result.mechanic.email).toBeUndefined();
+      expect(result).toEqual({ errors: [{ error: "Internal server error" }] });
     });
   });
 });

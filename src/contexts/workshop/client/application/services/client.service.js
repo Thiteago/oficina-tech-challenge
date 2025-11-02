@@ -31,8 +31,8 @@ export class ClientService{
   }
 
   async create(dataForm){
-    const clientValidator = new ClientValidator(this.userRepository, this.clientRepository, dataForm);
     try{
+      const clientValidator = new ClientValidator(this.userRepository, this.clientRepository, dataForm);
       const errors = await clientValidator.validateCreate();
       if (errors.length > 0) return { errors };
 
