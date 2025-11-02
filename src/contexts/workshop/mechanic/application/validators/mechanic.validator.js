@@ -1,8 +1,29 @@
+import { UserValidator } from '../../../../identity/auth/application/validators/user.validator.js';
+
 export class MechanicValidator {
-  constructor(data, mechanicRepository) {
+  constructor(data, mechanicRepository, userRepository) {
     this.data = data;
     this.mechanicRepository = mechanicRepository;
+    this.userRepository = userRepository;
     this.errors = [];
+  }
+  
+  async validateCreate() {
+    const { user } = this.data;
+
+    if (!user) {
+      this.errors.push("Dados do usuário são obrigatórios");
+      return this.errors;
+    }
+
+    const userData = { ...user, role: 'MECHANIC' };
+    const userValidator = new UserValidator(this.userRepository, userData);
+    const userErrors = await userValidator.validateCreate();
+    
+    if (userErrors.length > 0) {
+      this.errors.push(...userErrors);
+    }
+    return this.errors;
   }
 
   async validateUpdate(id) {

@@ -3,7 +3,7 @@ export class Mechanic {
     this.id = id;
     this.user = user;
     this.userId = userId;
-    this.createdAt = createdAt;
+    this.createdAt = createdAt; 
     this.updatedAt = updatedAt;
     this.deletedAt = deletedAt;
     this.serviceOrders = serviceOrders || [];
