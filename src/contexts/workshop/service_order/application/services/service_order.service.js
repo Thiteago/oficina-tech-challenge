@@ -1,5 +1,5 @@
 import { ServiceOrderValidator } from "../validators/service_order.validator.js";
-
+import  eventBus from '../../../../../shared/infra/mail/event-bus.js';
 export class ServiceOrderService {
   constructor(serviceOrderRepo, serviceRepo, mechanicRepo, vehicleRepo, clientRepo, inventoryRepo) {
     this.serviceOrderRepository = serviceOrderRepo;
@@ -131,11 +131,15 @@ export class ServiceOrderService {
     }
 
     const serviceOrder = await this.serviceOrderRepository.defineStatus(id, status);
-    if (!serviceOrder) {
-      return { errors: ["Ordem de serviço não encontrada"] };
-    }
-
+    const client = await this.clientRepository.findById(serviceOrder.proposal.clientId);
     
+    eventBus.emit('Order:StatusUpdated', {
+      orderId: serviceOrder.id,
+      clientEmail: client.user.email,
+      newStatus: serviceOrder.status.slice(-1)[0].status,
+      occurredAt:  serviceOrder.status.slice(-1)[0].createdAt
+    });
+
     return { serviceOrder };
   }
 
