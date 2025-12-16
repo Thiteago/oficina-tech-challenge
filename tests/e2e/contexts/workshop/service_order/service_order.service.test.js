@@ -100,18 +100,18 @@ describe('ServiceOrderService', () => {
 
   describe('list', () => {
     const mockOrdersMixed = [
-      { id: 1, description: 'Order 1', status: { name: 'RECEIVED' } },
-      { id: 2, description: 'Order 2', status: { name: 'IN_PROGRESS' } },
-      { id: 3, description: 'Order 3', status: { name: 'IN_DIAGNOSIS' } },
-      { id: 4, description: 'Order 4', status: { name: 'WAITING_APPROVAL' } },
+      { id: 1, description: 'Order 1', status: [{ status: 'RECEIVED' }] },
+      { id: 2, description: 'Order 2', status: [{ status: 'IN_PROGRESS' }] },
+      { id: 3, description: 'Order 3', status: [{ status: 'IN_DIAGNOSIS' }] },
+      { id: 4, description: 'Order 4', status: [{ status: 'WAITING_APPROVAL' }] },
     ];
 
-    it('deve aplicar filtro de exclusão e ordenar por prioridade (Padrão)', async () => {
+    it('deve aplicar filtro de exclusão e ordenar por prioridade', async () => {
       mockServiceOrderRepo.findAll.mockResolvedValue([...mockOrdersMixed]);
-      const result = await serviceOrderService.list({sortBy: 'priority'});
+      const result = await serviceOrderService.list({ sortBy: 'priority' });
       expect(mockServiceOrderRepo.findAll).toHaveBeenCalledWith(expect.objectContaining({
         where: {
-          status: { name: { notIn: ['FINISHED', 'DELIVERED', 'CANCELLED'] } }
+          status: { none: { status: { in: ['FINISHED', 'DELIVERED', 'CANCELLED'] } } }
         }
       }));
       const sortedIds = result.serviceOrders.map(o => o.id);

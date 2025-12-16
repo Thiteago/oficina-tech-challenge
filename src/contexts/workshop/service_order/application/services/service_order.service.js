@@ -41,11 +41,15 @@ export class ServiceOrderService {
     const repoOptions = {
       where: includeFinished
         ? {}
-        : { status: { name: { notIn: finishedStatuses } } },
+        : {
+          status: {
+            none: {
+              status: { in: finishedStatuses }
+            }
+          }
+        },
       orderBy:
-        sortBy === 'priority'
-          ? { createdAt: 'asc' }
-          : { [sortBy]: sortOrder }
+        { createdAt: sortOrder }
     };
     let serviceOrders = await this.serviceOrderRepository.findAll(repoOptions);
     if (sortBy === 'priority') {
@@ -56,11 +60,15 @@ export class ServiceOrderService {
         RECEIVED: 4
       };
 
-      serviceOrders = serviceOrders.sort(
-        (a, b) =>
-          (statusPriority[a.status.name] || 99) -
-          (statusPriority[b.status.name] || 99)
-      );
+      serviceOrders = serviceOrders.sort((a, b) => {
+        const statusAStr = a.status?.at(-1)?.status || '';
+        const statusBStr = b.status?.at(-1)?.status || '';
+
+        const priorityA = statusPriority[statusAStr] || 99;
+        const priorityB = statusPriority[statusBStr] || 99;
+
+        return priorityA - priorityB;
+      });
     }
     return { serviceOrders };
   }

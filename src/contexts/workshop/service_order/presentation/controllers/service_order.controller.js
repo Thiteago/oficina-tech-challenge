@@ -49,8 +49,8 @@ export class ServiceOrderController {
     try {
       const filters = {
         includeFinished: req.query.includeFinished === 'true',
-        sortBy: req.query.sortBy || 'priority',
-        sortOrder: req.query.sortOrder || 'asc'
+        sortBy: req.query.sortBy === 'priority'? 'priority' : 'normal',
+        sortOrder: req.query.sortOrder === 'asc' ? 'asc' : 'desc'
       };
       const { serviceOrders } = await serviceOrderService.list(filters);
       return res.status(200).json(serviceOrders);
