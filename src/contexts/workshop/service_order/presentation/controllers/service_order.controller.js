@@ -47,7 +47,12 @@ export class ServiceOrderController {
 
   static async list(req, res) {
     try {
-      const { serviceOrders } = await serviceOrderService.list();
+      const filters = {
+        includeFinished: req.query.includeFinished === 'true',
+        sortBy: req.query.sortBy || 'priority',
+        sortOrder: req.query.sortOrder || 'asc'
+      };
+      const { serviceOrders } = await serviceOrderService.list(filters);
       return res.status(200).json(serviceOrders);
     } catch (error) {
       console.error(error)

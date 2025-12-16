@@ -38,7 +38,7 @@ export class ServiceOrderService {
 
   async list() {
     const serviceOrders = await this.serviceOrderRepository.findAll();
-    return { serviceOrders };
+    return { serviceOrders }; 
   }
 
   async update(id, data) {

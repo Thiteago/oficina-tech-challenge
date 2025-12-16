@@ -68,7 +68,7 @@ export class ServiceOrderRepository {
   async findAll() {
     const serviceOrders = await prisma.service_Order.findMany({
       include: { services: { include: { service: true } }, vehicle: true, proposal: true, status: true },
-    });
+    }); 
     return serviceOrders.map(so => new ServiceOrder(so)) || [];
   }
 
