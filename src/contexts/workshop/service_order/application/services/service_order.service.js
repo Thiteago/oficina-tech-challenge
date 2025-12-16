@@ -1,4 +1,5 @@
 import { ServiceOrderValidator } from "../validators/service_order.validator.js";
+import { finishedStatuses } from "../../domain/constants/service_order.constants.js";
 
 export class ServiceOrderService {
   constructor(serviceOrderRepo, serviceRepo, mechanicRepo, vehicleRepo, clientRepo, inventoryRepo) {
@@ -9,7 +10,7 @@ export class ServiceOrderService {
     this.clientRepository = clientRepo;
     this.inventoryRepository = inventoryRepo;
   }
-  
+
   async create(data) {
     const validator = new ServiceOrderValidator(
       data,
@@ -19,7 +20,7 @@ export class ServiceOrderService {
       this.vehicleRepository
     );
     const errors = await validator.validateCreate();
-    
+
     if (errors.length > 0) {
       return { errors };
     }
@@ -36,9 +37,32 @@ export class ServiceOrderService {
     return { serviceOrder };
   }
 
-  async list() {
-    const serviceOrders = await this.serviceOrderRepository.findAll();
-    return { serviceOrders }; 
+  async list({ includeFinished, sortBy, sortOrder }) {
+    const repoOptions = {
+      where: includeFinished
+        ? {}
+        : { status: { name: { notIn: finishedStatuses } } },
+      orderBy:
+        sortBy === 'priority'
+          ? { createdAt: 'asc' }
+          : { [sortBy]: sortOrder }
+    };
+    let serviceOrders = await this.serviceOrderRepository.findAll(repoOptions);
+    if (sortBy === 'priority') {
+      const statusPriority = {
+        IN_PROGRESS: 1,
+        WAITING_APPROVAL: 2,
+        IN_DIAGNOSIS: 3,
+        RECEIVED: 4
+      };
+
+      serviceOrders = serviceOrders.sort(
+        (a, b) =>
+          (statusPriority[a.status.name] || 99) -
+          (statusPriority[b.status.name] || 99)
+      );
+    }
+    return { serviceOrders };
   }
 
   async update(id, data) {
@@ -93,7 +117,7 @@ export class ServiceOrderService {
     await this.serviceOrderRepository.delete(id);
     return {};
   }
-  
+
   async setMechanic(id, mechanicId) {
     const validator = new ServiceOrderValidator(
       { mechanicId },
@@ -135,7 +159,7 @@ export class ServiceOrderService {
       return { errors: ["Ordem de serviço não encontrada"] };
     }
 
-    
+
     return { serviceOrder };
   }
 
@@ -159,7 +183,7 @@ export class ServiceOrderService {
     return { serviceOrders };
   }
 
-  async averageExecution(){
+  async averageExecution() {
     const serviceOrders = await this.serviceOrderRepository.past30days();
 
     const finishedDurations = serviceOrders
@@ -178,7 +202,7 @@ export class ServiceOrderService {
     if (finishedDurations.length === 0) return 0;
 
     const averageTime = finishedDurations.reduce((acc, cur) => acc + cur, 0) / finishedDurations.length;
-    
+
     return `${averageTime.toFixed(2)} hora(s) em média nos últimos 30 dias.`;
   }
 }
