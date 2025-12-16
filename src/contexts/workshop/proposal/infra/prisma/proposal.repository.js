@@ -1,6 +1,7 @@
 import prisma from "../../../../../shared/infra/database/prisma.js";
 import { ServiceOrderRepository } from "../../../service_order/infra/prisma/service_order.repository.js";
 import { Proposal } from "../../domain/entities/proposal.entity.js";
+import  eventBus from '../../../../../shared/infra/mail/event-bus.js';
 
 export class ProposalRepository {
   constructor() {
@@ -39,6 +40,13 @@ export class ProposalRepository {
         },
         serviceOrders: true
       },
+    });
+
+    eventBus.emit('Proposal:Created', {
+      clientName: proposal.client.user.name,
+      clientEmail: proposal.client.user.email,
+      proposalTitle: proposal.title,
+      occurredAt: proposal.createdAt,
     });
 
     return new Proposal(proposal);
@@ -103,6 +111,7 @@ export class ProposalRepository {
           },
         });
       }
+
 
       delete data.serviceOrders;
     }
