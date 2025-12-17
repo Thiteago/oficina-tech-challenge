@@ -39,18 +39,21 @@ export class ServiceOrderService {
 
   async list({ includeFinished, sortBy, sortOrder }) {
     const repoOptions = {
-      where: includeFinished
-        ? {}
-        : {
-          status: {
-            none: {
-              status: { in: finishedStatuses }
-            }
-          }
-        },
-      orderBy:
-        { createdAt: sortOrder }
+      orderBy: {
+        createdAt: sortOrder
+      },
+      where: {}
     };
+
+    if (!includeFinished) {
+      repoOptions.where = {
+        status: {
+          none: {
+            status: { in: finishedStatuses }
+          }
+        }
+      };
+    }
     let serviceOrders = await this.serviceOrderRepository.findAll(repoOptions);
     if (sortBy === 'priority') {
       const statusPriority = {
