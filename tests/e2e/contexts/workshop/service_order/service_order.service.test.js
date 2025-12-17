@@ -99,18 +99,43 @@ describe('ServiceOrderService', () => {
   });
 
   describe('list', () => {
-    it('deve retornar lista de ordens de serviço', async () => {
-      const mockServiceOrders = [
-        { id: 1, description: 'Order 1' },
-        { id: 2, description: 'Order 2' },
-      ];
+    const mockOrdersMixed = [
+      { id: 1, description: 'Order 1', status: [{ status: 'RECEIVED' }] },
+      { id: 2, description: 'Order 2', status: [{ status: 'IN_PROGRESS' }] },
+      { id: 3, description: 'Order 3', status: [{ status: 'IN_DIAGNOSIS' }] },
+      { id: 4, description: 'Order 4', status: [{ status: 'WAITING_APPROVAL' }] },
+    ];
 
-      mockServiceOrderRepo.findAll.mockResolvedValue(mockServiceOrders);
+    it('deve aplicar filtro de exclusão e ordenar por prioridade', async () => {
+      mockServiceOrderRepo.findAll.mockResolvedValue([...mockOrdersMixed]);
+      const result = await serviceOrderService.list({ sortBy: 'priority' });
+      expect(mockServiceOrderRepo.findAll).toHaveBeenCalledWith(expect.objectContaining({
+        where: {
+          status: { none: { status: { in: ['FINISHED', 'DELIVERED', 'CANCELLED'] } } }
+        }
+      }));
+      const sortedIds = result.serviceOrders.map(o => o.id);
+      expect(sortedIds).toEqual([2, 4, 3, 1]);
+    });
 
-      const result = await serviceOrderService.list();
+    it('deve incluir finalizadas quando solicitado (includeFinished=true)', async () => {
+      mockServiceOrderRepo.findAll.mockResolvedValue([]);
+      await serviceOrderService.list({ includeFinished: true });
 
-      expect(mockServiceOrderRepo.findAll).toHaveBeenCalled();
-      expect(result).toEqual({ serviceOrders: mockServiceOrders });
+      expect(mockServiceOrderRepo.findAll).toHaveBeenCalledWith(expect.objectContaining({
+        where: {}
+      }));
+    });
+
+    it('deve delegar ordenação ao banco quando sortBy for diferente de priority', async () => {
+      mockServiceOrderRepo.findAll.mockResolvedValue(mockOrdersMixed);
+      const params = { sortBy: 'createdAt', sortOrder: 'desc' };
+      const result = await serviceOrderService.list(params);
+
+      expect(mockServiceOrderRepo.findAll).toHaveBeenCalledWith(expect.objectContaining({
+        orderBy: { createdAt: 'desc' }
+      }));
+      expect(result.serviceOrders).toEqual(mockOrdersMixed);
     });
   });
 

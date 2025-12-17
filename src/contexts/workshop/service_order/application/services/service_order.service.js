@@ -1,5 +1,7 @@
 import { ServiceOrderValidator } from "../validators/service_order.validator.js";
+import { finishedStatuses } from "../../domain/constants/service_order.constants.js";
 import  eventBus from '../../../../../shared/infra/mail/event-bus.js';
+
 export class ServiceOrderService {
   constructor(serviceOrderRepo, serviceRepo, mechanicRepo, vehicleRepo, clientRepo, inventoryRepo) {
     this.serviceOrderRepository = serviceOrderRepo;
@@ -9,7 +11,7 @@ export class ServiceOrderService {
     this.clientRepository = clientRepo;
     this.inventoryRepository = inventoryRepo;
   }
-  
+
   async create(data) {
     const validator = new ServiceOrderValidator(
       data,
@@ -19,7 +21,7 @@ export class ServiceOrderService {
       this.vehicleRepository
     );
     const errors = await validator.validateCreate();
-    
+
     if (errors.length > 0) {
       return { errors };
     }
@@ -36,8 +38,42 @@ export class ServiceOrderService {
     return { serviceOrder };
   }
 
-  async list() {
-    const serviceOrders = await this.serviceOrderRepository.findAll();
+  async list({ includeFinished, sortBy, sortOrder }) {
+    const repoOptions = {
+      orderBy: {
+        createdAt: sortOrder
+      },
+      where: {}
+    };
+
+    if (!includeFinished) {
+      repoOptions.where = {
+        status: {
+          none: {
+            status: { in: finishedStatuses }
+          }
+        }
+      };
+    }
+    let serviceOrders = await this.serviceOrderRepository.findAll(repoOptions);
+    if (sortBy === 'priority') {
+      const statusPriority = {
+        IN_PROGRESS: 1,
+        WAITING_APPROVAL: 2,
+        IN_DIAGNOSIS: 3,
+        RECEIVED: 4
+      };
+
+      serviceOrders = serviceOrders.sort((a, b) => {
+        const statusAStr = a.status?.at(-1)?.status || '';
+        const statusBStr = b.status?.at(-1)?.status || '';
+
+        const priorityA = statusPriority[statusAStr] || 99;
+        const priorityB = statusPriority[statusBStr] || 99;
+
+        return priorityA - priorityB;
+      });
+    }
     return { serviceOrders };
   }
 
@@ -93,7 +129,7 @@ export class ServiceOrderService {
     await this.serviceOrderRepository.delete(id);
     return {};
   }
-  
+
   async setMechanic(id, mechanicId) {
     const validator = new ServiceOrderValidator(
       { mechanicId },
@@ -163,7 +199,7 @@ export class ServiceOrderService {
     return { serviceOrders };
   }
 
-  async averageExecution(){
+  async averageExecution() {
     const serviceOrders = await this.serviceOrderRepository.past30days();
 
     const finishedDurations = serviceOrders
@@ -182,7 +218,7 @@ export class ServiceOrderService {
     if (finishedDurations.length === 0) return 0;
 
     const averageTime = finishedDurations.reduce((acc, cur) => acc + cur, 0) / finishedDurations.length;
-    
+
     return `${averageTime.toFixed(2)} hora(s) em média nos últimos 30 dias.`;
   }
 }

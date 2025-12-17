@@ -135,8 +135,8 @@ describe('ServiceOrderRepository', () => {
 
   describe('findById', () => {
     it('deve retornar uma ordem de serviço quando encontrada', async () => {
-      const mockOrder = { 
-        id: 1, 
+      const mockOrder = {
+        id: 1,
         description: 'Test order',
         status: [{ status: 'RECEIVED' }]
       };
@@ -170,13 +170,13 @@ describe('ServiceOrderRepository', () => {
   describe('findAll', () => {
     it('deve retornar todas as ordens de serviço', async () => {
       const mockOrders = [
-        { 
-          id: 1, 
+        {
+          id: 1,
           description: 'Order 1',
           status: [{ status: 'RECEIVED' }]
         },
-        { 
-          id: 2, 
+        {
+          id: 2,
           description: 'Order 2',
           status: [{ status: 'IN_PROGRESS' }]
         },
@@ -186,6 +186,8 @@ describe('ServiceOrderRepository', () => {
       const result = await serviceOrderRepository.findAll();
 
       expect(prismaMock.service_Order.findMany).toHaveBeenCalledWith({
+        where: {},
+        orderBy: { createdAt: 'asc' },
         include: {
           services: { include: { service: true } },
           vehicle: true,
@@ -194,9 +196,38 @@ describe('ServiceOrderRepository', () => {
         },
       });
       expect(result).toHaveLength(2);
-      for(const order of result){
+      for (const order of result) {
         expect(order).toBeInstanceOf(ServiceOrder);
       }
+    });
+
+    it('deve aplicar filtros (where) e ordenação (orderBy) quando fornecidos nas opções', async () => {
+      const mockOrders = [{ id: 3, description: 'Order Filtrada', status: [] }];
+      prismaMock.service_Order.findMany.mockResolvedValue(mockOrders);
+
+      const customOptions = {
+        where: {
+          status: { name: { notIn: ['FINISHED', 'DELIVERED', 'CANCELLED'] } }
+        },
+        orderBy: {
+          createdAt: 'desc'
+        }
+      };
+      const result = await serviceOrderRepository.findAll(customOptions);
+
+      expect(prismaMock.service_Order.findMany).toHaveBeenCalledWith({
+        where: customOptions.where,
+        orderBy: customOptions.orderBy,
+        include: {
+          services: { include: { service: true } },
+          vehicle: true,
+          proposal: true,
+          status: true,
+        },
+      });
+
+      expect(result).toHaveLength(1);
+      expect(result[0]).toBeInstanceOf(ServiceOrder);
     });
   });
 
@@ -240,11 +271,11 @@ describe('ServiceOrderRepository', () => {
       expect(prismaMock.service_Order.update).toHaveBeenCalledWith({
         where: { id: 1 },
         data: { description: 'Updated order' },
-        include: { 
-          services: { include: { service: true } }, 
-          vehicle: true, 
-          proposal: true, 
-          status: true 
+        include: {
+          services: { include: { service: true } },
+          vehicle: true,
+          proposal: true,
+          status: true
         },
       });
       expect(result).toBeInstanceOf(ServiceOrder);
@@ -312,21 +343,21 @@ describe('ServiceOrderRepository', () => {
           status: 'FINISHED',
           serviceOrderId: 1
         },
-        include: { 
+        include: {
           serviceOrder: {
-            include: { 
-              services: { 
-                include: { 
-                  service: { 
-                    include: { 
-                      serviceResources: true 
-                    } 
-                  } 
-                } 
-              }, 
-              vehicle: true, 
-              proposal: true, 
-              status: true 
+            include: {
+              services: {
+                include: {
+                  service: {
+                    include: {
+                      serviceResources: true
+                    }
+                  }
+                }
+              },
+              vehicle: true,
+              proposal: true,
+              status: true
             }
           }
         }
@@ -356,21 +387,21 @@ describe('ServiceOrderRepository', () => {
           status: 'IN_PROGRESS',
           serviceOrderId: 1
         },
-        include: { 
+        include: {
           serviceOrder: {
-            include: { 
-              services: { 
-                include: { 
-                  service: { 
-                    include: { 
-                      serviceResources: true 
-                    } 
-                  } 
-                } 
-              }, 
-              vehicle: true, 
-              proposal: true, 
-              status: true 
+            include: {
+              services: {
+                include: {
+                  service: {
+                    include: {
+                      serviceResources: true
+                    }
+                  }
+                }
+              },
+              vehicle: true,
+              proposal: true,
+              status: true
             }
           }
         }
@@ -381,8 +412,8 @@ describe('ServiceOrderRepository', () => {
 
   describe('restore', () => {
     it('deve restaurar uma ordem de serviço', async () => {
-      const mockOrder = { 
-        id: 1, 
+      const mockOrder = {
+        id: 1,
         deletedAt: null,
         status: [{ status: 'RECEIVED' }]
       };
@@ -393,10 +424,10 @@ describe('ServiceOrderRepository', () => {
       expect(prismaMock.service_Order.update).toHaveBeenCalledWith({
         where: { id: 1 },
         data: { deletedAt: null },
-        include: { 
-          services: { include: { service: true } }, 
-          proposal: true, 
-          status: true 
+        include: {
+          services: { include: { service: true } },
+          proposal: true,
+          status: true
         },
       });
       expect(result).toBeInstanceOf(ServiceOrder);
@@ -416,8 +447,8 @@ describe('ServiceOrderRepository', () => {
 
   describe('setMechanic', () => {
     it('deve atribuir um mecânico à ordem de serviço', async () => {
-      const mockOrder = { 
-        id: 1, 
+      const mockOrder = {
+        id: 1,
         mechanicId: 1,
         status: [{ status: 'RECEIVED' }]
       };
@@ -442,13 +473,13 @@ describe('ServiceOrderRepository', () => {
   describe('findByClientId', () => {
     it('deve retornar ordens de serviço para um cliente', async () => {
       const mockOrders = [
-        { 
-          id: 1, 
+        {
+          id: 1,
           vehicle: { clientId: 1 },
           status: [{ status: 'RECEIVED' }]
         },
-        { 
-          id: 2, 
+        {
+          id: 2,
           vehicle: { clientId: 1 },
           status: [{ status: 'IN_PROGRESS' }]
         },
@@ -467,7 +498,7 @@ describe('ServiceOrderRepository', () => {
         },
       });
       expect(result).toHaveLength(2);
-      for(const order of result){
+      for (const order of result) {
         expect(order).toBeInstanceOf(ServiceOrder);
       }
     });
@@ -476,13 +507,13 @@ describe('ServiceOrderRepository', () => {
   describe('past30days', () => {
     it('deve retornar ordens de serviço dos últimos 30 dias com status FINISHED', async () => {
       const mockOrders = [
-        { 
-          id: 1, 
+        {
+          id: 1,
           createdAt: new Date(),
           status: [{ status: 'FINISHED' }]
         },
-        { 
-          id: 2, 
+        {
+          id: 2,
           createdAt: new Date(Date.now() - 15 * 24 * 60 * 60 * 1000), // 15 dias atrás
           status: [{ status: 'FINISHED' }]
         },
@@ -509,7 +540,7 @@ describe('ServiceOrderRepository', () => {
         }
       });
       expect(result).toHaveLength(2);
-      for(const order of result){
+      for (const order of result) {
         expect(order).toBeInstanceOf(ServiceOrder);
       }
     });
