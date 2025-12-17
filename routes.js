@@ -9,6 +9,7 @@ import mechanicRoutes from './src/contexts/workshop/mechanic/presentation/routes
 import serviceRoutes from './src/contexts/workshop/services/presentation/routes/service.routes.js';
 import serviceOrderRoutes from './src/contexts/workshop/service_order/presentation/routes/service_order.routes.js';
 import proposalRoutes from './src/contexts/workshop/proposal/presentation/routes/proposal.routes.js'
+import healthRoutes from './src/shared/infra/http/health/health.routes.js'
 import swaggerUi from 'swagger-ui-express'
 import specs from './swagger.js'
 
@@ -24,5 +25,6 @@ export function setupRoutes(app) {
   app.use('/services', serviceRoutes);
   app.use('/service-orders', serviceOrderRoutes);
   app.use('/proposals', proposalRoutes)
+  app.use('/health', healthRoutes);
   app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(specs));
 }
