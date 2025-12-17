@@ -1,11 +1,10 @@
 import prisma from "../../../../../shared/infra/database/prisma.js";
 import { ServiceOrderRepository } from "../../../service_order/infra/prisma/service_order.repository.js";
-import { MailService } from "../../../../../shared/infra/mail/mail.service.js";
 import { Proposal } from "../../domain/entities/proposal.entity.js";
+import  eventBus from '../../../../../shared/infra/mail/event-bus.js';
 
 export class ProposalRepository {
   constructor() {
-    this.mailService = new MailService();
   }
   async create(data) {
     const serviceOrderRepository = new ServiceOrderRepository();
@@ -43,7 +42,12 @@ export class ProposalRepository {
       },
     });
 
-    await this.sendMail(proposal);
+    eventBus.emit('Proposal:Created', {
+      clientName: proposal.client.user.name,
+      clientEmail: proposal.client.user.email,
+      proposalTitle: proposal.title,
+      occurredAt: proposal.createdAt,
+    });
 
     return new Proposal(proposal);
   }
@@ -108,6 +112,7 @@ export class ProposalRepository {
         });
       }
 
+
       delete data.serviceOrders;
     }
 
@@ -118,18 +123,5 @@ export class ProposalRepository {
     });
 
     return new Proposal(proposal);
-  }
-
-  async sendMail(proposal) {
-    if (!proposal?.client?.user?.email) {
-      console.warn("⚠️ Nenhum e-mail encontrado para o cliente da proposta:", proposal.id);
-      return;
-    }
-
-    await this.mailService.send({
-      to: proposal.client.user.email,
-      subject: `Nova proposta criada: ${proposal.title}`,
-      text: `Olá ${proposal.client.user.name}, sua proposta "${proposal.title}" foi criada com sucesso.`,
-    });
   }
 }

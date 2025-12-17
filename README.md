@@ -119,3 +119,46 @@ O projeto inclui integração com o SonarQube para garantir:
 - Padrões de código consistentes.
 - Detecção de vulnerabilidades.
 - Métricas de cobertura e manutenibilidade.
+
+### 📧 Configuração de E-mails
+
+O sistema utiliza estratégias diferentes para envio de e-mails dependendo do ambiente (`NODE_ENV`).
+
+**🛠️ Ambiente de Desenvolvimento (Local)**
+Em desenvolvimento, utilizamos o Mailpit para simular um servidor SMTP. Ele intercepta todos os e-mails enviados pela aplicação e disponibiliza uma interface web para visualização, evitando envios reais acidentais.
+
+1. Suba o container do Mailpit:
+```
+docker run -d \
+  --name mailpit \
+  -p 8025:8025 \
+  -p 1025:1025 \
+  axllent/mailpit
+```
+
+2. Configure seu arquivo `.env` para conectar no container:
+```
+# Configuração para o Mailpit local
+SMTP_HOST=localhost
+SMTP_PORT=1025
+SMTP_SECURE=false
+SMTP_USER=
+SMTP_PASS=
+```
+
+3. Visualizando os E-mails: Acesse o painel do Mailpit em seu navegador:
+(http://localhost:8025)
+
+**🚀 Ambiente de Produção**
+Para o envio real de e-mails, você deve preencher as variáveis de ambiente com as credenciais do seu provedor SMTP (AWS SES, SendGrid, Mailgun, etc).
+
+Adicione/Edite as seguintes chaves no seu .env (ou nas variáveis de ambiente do servidor):
+
+```
+# Exemplo de configuração (Ajuste conforme seu provedor)
+SMTP_HOST=smtp.exemplo.com
+SMTP_PORT=587
+SMTP_USER=seu-usuario-smtp
+SMTP_PASS=sua-senha-super-segura
+SMTP_SECURE=true
+```
