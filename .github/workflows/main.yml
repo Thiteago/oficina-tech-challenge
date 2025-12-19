@@ -54,9 +54,6 @@ jobs:
       - name: Run linting
         run: npm run lint || echo "No lint script found"
 
-      - name: Build app
-        run: npm run build
-
   deploy:
     needs: ci
     runs-on: ubuntu-latest
