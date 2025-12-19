@@ -1,0 +1,50 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: oficina-techchallenge
+  labels:
+    app: oficina-tech-challenge-api
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: oficina-tech-challenge-api
+  template:
+    metadata:
+      labels:
+        app: oficina-tech-challenge-api
+    spec:
+      automountServiceAccountToken: false
+      imagePullSecrets:
+        - name: regcred
+      containers:
+        - name: oficina-techchallenge
+          image: teagou/oficina-tech-challenge:1.0.0 
+          ports:
+            - containerPort: 3000
+          
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+              ephemeral-storage: "1Gi"
+            limits:
+              memory: "256Mi"
+
+          envFrom:
+            - secretRef:
+                name: oficina-secrets
+          livenessProbe:
+            httpGet:
+              path: /health/live
+              port: 3000
+            initialDelaySeconds: 30
+            periodSeconds: 10
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /health/ready
+              port: 3000
+            initialDelaySeconds: 10
+            periodSeconds: 5
+            failureThreshold: 3
