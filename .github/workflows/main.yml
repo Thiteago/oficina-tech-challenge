@@ -80,21 +80,20 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
-
       - name: Setup kubectl
         env:
           KUBE_CONFIG_DATA: ${{ secrets.KUBE_CONFIG }}
         run: |
           echo "$KUBE_CONFIG_DATA" | base64 -d > kubeconfig
-          export KUBECONFIG=$PWD/kubeconfig
-          kubectl version --client
+          echo "KUBECONFIG=$PWD/kubeconfig" >> $GITHUB_ENV
+          chmod 600 kubeconfig
+
+      - name: Check Connection
+        run: kubectl version --client
 
       - name: Deploy Application
         run: |
           kubectl apply -f k8s/service.yaml
-          
           kubectl apply -f k8s/deployment.yaml
-          
           kubectl set image deployment/oficina-techchallenge oficina-techchallenge=${{ env.DOCKER_IMAGE_NAME }}:${{ github.sha }}
-          
           kubectl rollout status deployment/oficina-techchallenge
