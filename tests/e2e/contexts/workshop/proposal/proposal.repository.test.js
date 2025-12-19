@@ -1,6 +1,5 @@
 import { ProposalRepository } from '../../../../../src/contexts/workshop/proposal/infra/prisma/proposal.repository.js';
 import { ServiceOrderRepository } from '../../../../../src/contexts/workshop/service_order/infra/prisma/service_order.repository.js';
-import eventBus from '../../../../../src/shared/infra/mail/event-bus.js';
 import { Proposal } from '../../../../../src/contexts/workshop/proposal/domain/entities/proposal.entity';
 import prisma from "../../../../../src/shared/infra/database/prisma.js";
 
@@ -26,7 +25,6 @@ describe('ProposalRepository', () => {
   let proposalRepository;
   let prismaMock;
   let serviceOrderRepositoryMock;
-  let mailServiceMock;
 
   beforeEach(() => {
     jest.clearAllMocks();
