@@ -160,6 +160,7 @@ export class ServiceOrderService {
       {},
       this.inventoryRepository
     );
+
     const errors = await validator.validateDefineStatus(id, status);
 
     if (errors.length > 0) {
@@ -167,13 +168,20 @@ export class ServiceOrderService {
     }
 
     const serviceOrder = await this.serviceOrderRepository.defineStatus(id, status);
-    const client = await this.clientRepository.findById(serviceOrder.proposal.clientId);
-    
+
+    if (!serviceOrder) {
+      return { errors: ['Ordem de serviço não encontrada'] };
+    }
+
+    const client = await this.clientRepository.findById(
+      serviceOrder.proposal.clientId
+    );
+
     eventBus.emit('Order:StatusUpdated', {
       orderId: serviceOrder.id,
       clientEmail: client.user.email,
-      newStatus: serviceOrder.status.slice(-1)[0].status,
-      occurredAt:  serviceOrder.status.slice(-1)[0].createdAt
+      newStatus: serviceOrder.status.at(-1).status,
+      occurredAt: serviceOrder.status.at(-1).createdAt,
     });
 
     return { serviceOrder };

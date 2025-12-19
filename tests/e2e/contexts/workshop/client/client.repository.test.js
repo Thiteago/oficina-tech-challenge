@@ -238,6 +238,9 @@ describe('ClientRepository', () => {
           documentType: existingClient.documentType,
           addressId: existingClient.addressId,
         },
+        include: {
+          address: true,
+        },
       });
       expect(result).toBeInstanceOf(Client);
       expect(result.phone).toBe(updateData.phone);
@@ -359,6 +362,9 @@ describe('ClientRepository', () => {
           document: existingClient.document,
           documentType: existingClient.documentType,
           addressId: newAddress.id,
+        },
+        include: {
+          address: true,
         },
       });
     });

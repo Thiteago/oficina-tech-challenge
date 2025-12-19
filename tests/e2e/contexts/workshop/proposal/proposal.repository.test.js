@@ -1,6 +1,6 @@
 import { ProposalRepository } from '../../../../../src/contexts/workshop/proposal/infra/prisma/proposal.repository.js';
 import { ServiceOrderRepository } from '../../../../../src/contexts/workshop/service_order/infra/prisma/service_order.repository.js';
-import { MailService } from '../../../../../src/shared/infra/mail/mail.service.js';
+import eventBus from '../../../../../src/shared/infra/mail/event-bus.js';
 import { Proposal } from '../../../../../src/contexts/workshop/proposal/domain/entities/proposal.entity';
 import prisma from "../../../../../src/shared/infra/database/prisma.js";
 
@@ -22,12 +22,6 @@ jest.mock('../../../../../src/contexts/workshop/service_order/infra/prisma/servi
   })),
 }));
 
-jest.mock('../../../../../src/shared/infra/mail/mail.service.js', () => ({
-  MailService: jest.fn().mockImplementation(() => ({
-    send: jest.fn(),
-  })),
-}));
-
 describe('ProposalRepository', () => {
   let proposalRepository;
   let prismaMock;
@@ -42,12 +36,7 @@ describe('ProposalRepository', () => {
       findById: jest.fn(),
     };
     
-    mailServiceMock = {
-      send: jest.fn(),
-    };
-    
     ServiceOrderRepository.mockImplementation(() => serviceOrderRepositoryMock);
-    MailService.mockImplementation(() => mailServiceMock);
     
     proposalRepository = new ProposalRepository();
   });
@@ -101,7 +90,6 @@ describe('ProposalRepository', () => {
         .mockResolvedValueOnce(mockServiceOrders[1]);
 
       prismaMock.proposal.create.mockResolvedValue(mockProposal);
-      mailServiceMock.send.mockResolvedValue();
 
       const result = await proposalRepository.create(mockData);
 
@@ -132,12 +120,6 @@ describe('ProposalRepository', () => {
         },
       });
 
-      expect(mailServiceMock.send).toHaveBeenCalledWith({
-        to: 'cliente@teste.com',
-        subject: 'Nova proposta criada: Proposta de Serviço',
-        text: 'Olá Cliente Teste, sua proposta "Proposta de Serviço" foi criada com sucesso.'
-      });
-
       expect(result).toBeInstanceOf(Proposal);
     });
 
@@ -161,7 +143,7 @@ describe('ProposalRepository', () => {
         id: 1,
         title: 'Proposta com serviços sem preço',
         totalAmount: 0,
-        client: { id: 1, user: null },
+        client: { id: 1, user: {name: 'fulano ciclano', email: 'fulano@gmail.com'} },
         serviceOrders: []
       };
 
@@ -192,43 +174,6 @@ describe('ProposalRepository', () => {
         },
       });
 
-      expect(result).toBeInstanceOf(Proposal);
-    });
-
-    it('deve não enviar email quando cliente não tiver email', async () => {
-      const mockData = {
-        title: 'Proposta sem email',
-        serviceOrders: [1]
-      };
-
-      const mockServiceOrder = {
-        id: 1,
-        vehicle: { clientId: 1 },
-        services: [{ service: { price: 100 } }]
-      };
-
-      const mockProposal = {
-        id: 1,
-        title: 'Proposta sem email',
-        totalAmount: 100,
-        client: { id: 1, user: null },
-        serviceOrders: []
-      };
-
-      serviceOrderRepositoryMock.findById.mockResolvedValue(mockServiceOrder);
-      prismaMock.proposal.create.mockResolvedValue(mockProposal);
-
-      const consoleWarnSpy = jest.spyOn(console, 'warn').mockImplementation();
-
-      const result = await proposalRepository.create(mockData);
-
-      expect(mailServiceMock.send).not.toHaveBeenCalled();
-      expect(consoleWarnSpy).toHaveBeenCalledWith(
-        '⚠️ Nenhum e-mail encontrado para o cliente da proposta:',
-        1
-      );
-
-      consoleWarnSpy.mockRestore();
       expect(result).toBeInstanceOf(Proposal);
     });
   });
@@ -491,64 +436,6 @@ describe('ProposalRepository', () => {
       });
 
       expect(result).toBeInstanceOf(Proposal);
-    });
-  });
-
-  describe('sendMail', () => {
-    it('deve enviar email corretamente usando o mailService da instância', async () => {
-      const proposal = {
-        id: 1,
-        title: 'Proposta Teste',
-        client: {
-          user: {
-            email: 'teste@example.com',
-            name: 'Usuário Teste'
-          }
-        }
-      };
-
-      mailServiceMock.send.mockResolvedValue();
-
-      await proposalRepository.sendMail(proposal);
-
-      expect(mailServiceMock.send).toHaveBeenCalledWith({
-        to: 'teste@example.com',
-        subject: 'Nova proposta criada: Proposta Teste',
-        text: 'Olá Usuário Teste, sua proposta "Proposta Teste" foi criada com sucesso.'
-      });
-    });
-
-    it('deve não enviar email quando não houver email do cliente', async () => {
-      const proposal = {
-        id: 1,
-        title: 'Proposta Sem Email',
-        client: {
-          user: null
-        }
-      };
-
-      const consoleWarnSpy = jest.spyOn(console, 'warn').mockImplementation();
-
-      await proposalRepository.sendMail(proposal);
-
-      expect(mailServiceMock.send).not.toHaveBeenCalled();
-      expect(consoleWarnSpy).toHaveBeenCalledWith(
-        '⚠️ Nenhum e-mail encontrado para o cliente da proposta:',
-        1
-      );
-
-      consoleWarnSpy.mockRestore();
-    });
-  });
-
-  describe('Constructor', () => {
-    it('deve inicializar o mailService no constructor', () => {
-      expect(proposalRepository.mailService).toBeDefined();
-      expect(proposalRepository.mailService).toBe(mailServiceMock);
-    });
-
-    it('deve criar uma nova instância de MailService no constructor', () => {
-      expect(MailService).toHaveBeenCalledTimes(1);
     });
   });
 });

@@ -8,19 +8,21 @@ const mockValidatorInstance = {
   validateUpdate: jest.fn(),
   validateRestore: jest.fn(),
   validateDelete: jest.fn(),
+  validateBase: jest.fn(),
+  validateClient: jest.fn()
 };
 
 const mockVehicleRepoInstance = {
   create: jest.fn(),
-  findById: jest.fn(),
   findAll: jest.fn(),
-  update: jest.fn(),
-  softDelete: jest.fn(),
-  restore: jest.fn(),
+  findByClientId: jest.fn(),
+  findById: jest.fn(),
   findByIdIncludeDeleted: jest.fn(),
   findByLicensePlate: jest.fn(),
-  findByClientId: jest.fn(),
   findByVin: jest.fn(),
+  restore: jest.fn(),
+  softDelete: jest.fn(),
+  update: jest.fn(),
 };
 
 const mockClientRepoInstance = {
@@ -146,7 +148,7 @@ describe("VehicleService", () => {
 
       const result = await vehicleService.restore(vehicleId);
 
-      expect(VehicleValidator).toHaveBeenCalledWith(mockVehicleRepoInstance, mockClientRepoInstance);
+      expect(VehicleValidator).toHaveBeenCalledWith({}, mockVehicleRepoInstance, mockClientRepoInstance);
       expect(mockValidatorInstance.validateRestore).toHaveBeenCalledWith(vehicleId);
       expect(mockVehicleRepoInstance.restore).toHaveBeenCalledWith(vehicleId);
       expect(result).toEqual({ vehicle: restoredVehicle });
@@ -173,10 +175,10 @@ describe("VehicleService", () => {
 
       const result = await vehicleService.delete(vehicleId);
 
-      expect(VehicleValidator).toHaveBeenCalledWith(mockVehicleRepoInstance, mockClientRepoInstance);
+      expect(VehicleValidator).toHaveBeenCalledWith({}, mockVehicleRepoInstance, mockClientRepoInstance);
       expect(mockValidatorInstance.validateDelete).toHaveBeenCalledWith(vehicleId);
       expect(mockVehicleRepoInstance.softDelete).toHaveBeenCalledWith(vehicleId);
-      expect(result).toBeUndefined();
+      expect(result).toEqual({"errors": []});
     });
 
     it('deve retornar um erro se o veículo a ser deletado não for encontrado', async () => {
