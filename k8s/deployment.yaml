@@ -20,6 +20,7 @@ spec:
       containers:
         - name: oficina-techchallenge
           image: teagou/oficina-tech-challenge:1.0.0 
+          imagePullPolicy: Always
           ports:
             - containerPort: 3000
           
