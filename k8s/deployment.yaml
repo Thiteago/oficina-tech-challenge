@@ -19,7 +19,7 @@ spec:
         - name: regcred
       containers:
         - name: oficina-techchallenge
-          image: teagou/oficina-tech-challenge:1.0.0 
+          image: teagou/oficina-tech-challenge:latest
           imagePullPolicy: Always
           ports:
             - containerPort: 3000
