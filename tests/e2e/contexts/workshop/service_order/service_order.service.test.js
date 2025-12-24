@@ -18,7 +18,9 @@ const mockServiceOrderRepo = {
 const mockServiceRepo = {};
 const mockMechanicRepo = {};
 const mockVehicleRepo = {};
-const mockClientRepo = {};
+let mockClientRepo = {
+  findById: jest.fn(),
+};
 const mockInventoryRepo = {};
 
 const mockValidator = {
@@ -268,10 +270,27 @@ describe('ServiceOrderService', () => {
 
   describe('defineStatus', () => {
     it('deve definir status com sucesso quando a validação passar', async () => {
-      const mockServiceOrder = { id: 1, status: 'IN_PROGRESS' };
+      const mockServiceOrder = {
+        id: 1,
+        proposal: {
+          clientId: 10,
+        },
+        status: [
+          {
+            status: 'IN_PROGRESS',
+            createdAt: new Date(),
+          },
+        ],
+      };
 
       mockValidator.validateDefineStatus.mockResolvedValue([]);
       mockServiceOrderRepo.defineStatus.mockResolvedValue(mockServiceOrder);
+      mockClientRepo.findById.mockResolvedValue({
+        id: 10,
+        user: {
+          email: 'cliente@email.com',
+        },
+      });
 
       const result = await serviceOrderService.defineStatus(1, 'IN_PROGRESS');
 

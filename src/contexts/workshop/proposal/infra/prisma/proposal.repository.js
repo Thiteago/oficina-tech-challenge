@@ -4,8 +4,6 @@ import { Proposal } from "../../domain/entities/proposal.entity.js";
 import  eventBus from '../../../../../shared/infra/mail/event-bus.js';
 
 export class ProposalRepository {
-  constructor() {
-  }
   async create(data) {
     const serviceOrderRepository = new ServiceOrderRepository();
 
@@ -42,12 +40,14 @@ export class ProposalRepository {
       },
     });
 
-    eventBus.emit('Proposal:Created', {
-      clientName: proposal.client.user.name,
-      clientEmail: proposal.client.user.email,
-      proposalTitle: proposal.title,
-      occurredAt: proposal.createdAt,
-    });
+    if(proposal.client.user.email){
+      eventBus.emit('Proposal:Created', {
+        clientName: proposal.client.user.name,
+        clientEmail: proposal.client.user.email,
+        proposalTitle: proposal.title,
+        occurredAt: proposal.createdAt,
+      });
+    }
 
     return new Proposal(proposal);
   }
