@@ -10,6 +10,12 @@ router.post(
   requireRole(['ADMIN', 'MECHANIC']),
   (req, res) => ServiceOrderController.create(req, res)
 );
+router.post(
+  '/full',
+  authMiddleware,
+  requireRole(['ADMIN', 'MECHANIC']),
+  (req, res) => ServiceOrderController.createFull(req, res)
+);
 router.get(
   '/:id',
   authMiddleware,

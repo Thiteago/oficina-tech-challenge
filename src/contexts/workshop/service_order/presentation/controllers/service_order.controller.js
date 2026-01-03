@@ -1,4 +1,6 @@
 import { ServiceOrderService } from '../../application/services/service_order.service.js';
+import { ClientService } from '../../../client/application/services/client.service.js';
+import { VehicleService } from '../../../vehicle/application/services/vehicle.service.js';
 import { ServiceOrderRepository } from '../../infra/prisma/service_order.repository.js';
 import { ServiceRepository } from '../../../services/infra/prisma/service.repository.js';
 import { MechanicRepository } from '../../../mechanic/infra/prisma/mechanic.repository.js';
@@ -12,6 +14,8 @@ const mechanicRepository = new MechanicRepository();
 const vehicleRepository = new VehicleRepository();
 const clientRepository = new ClientRepository();
 const inventoryRepository = new InventoryRepository();
+const clientService = new ClientService(clientRepository);
+const vehicleService = new VehicleService(vehicleRepository, clientRepository);
 
 const serviceOrderService = new ServiceOrderService(
   serviceOrderRepository,
@@ -19,13 +23,26 @@ const serviceOrderService = new ServiceOrderService(
   mechanicRepository,
   vehicleRepository,
   clientRepository,
-  inventoryRepository
+  inventoryRepository,
+  clientService,
+  vehicleService
 );
 
 export class ServiceOrderController {
   static async create(req, res) {
     try {
       const { errors, serviceOrder } = await serviceOrderService.create(req.body);
+      if (errors) return res.status(400).json({ error: errors });
+      return res.status(201).json(serviceOrder);
+    } catch (error) {
+      console.error(error)
+      return res.status(500).json({ error: 'Internal server error' });
+    }
+  }
+
+  static async createFull(req, res) {
+    try {
+      const { errors, serviceOrder } = await serviceOrderService.createFull(req.body);
       if (errors) return res.status(400).json({ error: errors });
       return res.status(201).json(serviceOrder);
     } catch (error) {
