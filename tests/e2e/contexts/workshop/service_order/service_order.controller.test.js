@@ -8,6 +8,8 @@ jest.mock('../../../../../src/contexts/workshop/mechanic/infra/prisma/mechanic.r
 jest.mock('../../../../../src/contexts/workshop/vehicle/infra/prisma/vehicle.repository.js')
 jest.mock('../../../../../src/contexts/workshop/client/infra/prisma/client.repository.js')
 jest.mock('../../../../../src/contexts/inventory/inventory/infra/prisma/inventory.repository.js')
+jest.mock('../../../../../src/contexts/workshop/client/application/services/client.service.js')
+jest.mock('../../../../../src/contexts/workshop/vehicle/application/services/vehicle.service.js')
 
 describe('ServiceOrderController', () => {
   let mockReq;
@@ -103,6 +105,148 @@ describe('ServiceOrderController', () => {
       expect(mockRes.json).toHaveBeenCalledWith({ error: 'Internal server error' });
     });
   });
+
+  describe('createFull', () => {
+  it('deve retornar 201 e a ordem de serviço criada com sucesso', async () => {
+    const serviceOrderData = {
+      client: {
+        name: 'John Doe',
+        phone: '123456789',
+        document: '12345678900',
+        documentType: 'CPF'
+      },
+      vehicle: {
+        make: 'Toyota',
+        model: 'Corolla',
+        year: 2022,
+        vin: 'VIN123456',
+        licensePlate: 'ABC1234'
+      },
+      serviceIds: [1, 2],
+      description: 'Revisão completa',
+      mechanicId: 1
+    };
+
+    const createdServiceOrder = {
+      id: 1,
+      clientId: 1,
+      vehicleId: 1,
+      services: [1, 2],
+      description: 'Revisão completa',
+      mechanicId: 1,
+      createdAt: new Date(),
+      updatedAt: new Date()
+    };
+
+    mockReq.body = serviceOrderData;
+
+    ServiceOrderService.prototype.createFull.mockResolvedValue({
+      serviceOrder: createdServiceOrder
+    });
+
+    await ServiceOrderController.createFull(mockReq, mockRes);
+
+    expect(ServiceOrderService.prototype.createFull).toHaveBeenCalledWith(serviceOrderData);
+    expect(mockRes.status).toHaveBeenCalledWith(201);
+    expect(mockRes.json).toHaveBeenCalledWith(createdServiceOrder);
+  });
+
+  it('deve retornar 400 com erros de validação do serviço', async () => {
+    const invalidData = {
+      client: {
+        name: 'John Doe',
+        phone: '123456789',
+        document: '12345678900',
+        documentType: 'CPF'
+      },
+      vehicle: {
+        make: 'Toyota',
+        model: 'Corolla'
+      },
+      serviceIds: [1],
+      description: 'Revisão'
+    };
+
+    const validationErrors = [
+      'Marca é obrigatória',
+      'VIN é obrigatório',
+      'Placa é obrigatória'
+    ];
+
+    mockReq.body = invalidData;
+
+    ServiceOrderService.prototype.createFull.mockResolvedValue({
+      errors: validationErrors
+    });
+
+    await ServiceOrderController.createFull(mockReq, mockRes);
+
+    expect(ServiceOrderService.prototype.createFull).toHaveBeenCalledWith(invalidData);
+    expect(mockRes.status).toHaveBeenCalledWith(400);
+    expect(mockRes.json).toHaveBeenCalledWith({ error: validationErrors });
+  });
+
+  it('deve retornar 500 em caso de erro interno', async () => {
+    mockReq.body = {
+      client: {
+        name: 'John Doe',
+        phone: '123456789',
+        document: '12345678900',
+        documentType: 'CPF'
+      },
+      vehicle: {
+        make: 'Toyota',
+        model: 'Corolla',
+        year: 2022,
+        vin: 'VIN123456',
+        licensePlate: 'ABC1234'
+      },
+      serviceIds: [1],
+      description: 'Revisão'
+    };
+
+    ServiceOrderService.prototype.createFull.mockRejectedValue(new Error('Database connection failed'));
+
+    await ServiceOrderController.createFull(mockReq, mockRes);
+
+    expect(mockRes.status).toHaveBeenCalledWith(500);
+    expect(mockRes.json).toHaveBeenCalledWith({ error: 'Internal server error' });
+  });
+
+  it('deve retornar 400 quando serviço não for encontrado', async () => {
+    const serviceOrderData = {
+      client: {
+        name: 'John Doe',
+        phone: '123456789',
+        document: '12345678900',
+        documentType: 'CPF'
+      },
+      vehicle: {
+        make: 'Toyota',
+        model: 'Corolla',
+        year: 2022,
+        vin: 'VIN123456',
+        licensePlate: 'ABC1234'
+      },
+      serviceIds: [999],
+      description: 'Revisão'
+    };
+
+    const serviceErrors = ['Serviço com ID 999 não encontrado.'];
+
+    mockReq.body = serviceOrderData;
+
+    ServiceOrderService.prototype.createFull.mockResolvedValue({
+      errors: serviceErrors
+    });
+
+    await ServiceOrderController.createFull(mockReq, mockRes);
+
+    expect(ServiceOrderService.prototype.createFull).toHaveBeenCalledWith(serviceOrderData);
+    expect(mockRes.status).toHaveBeenCalledWith(400);
+    expect(mockRes.json).toHaveBeenCalledWith({ error: serviceErrors });
+  });
+});
 
   describe('get', () => {
     it('deve retornar 200 e a ordem de serviço quando encontrada', async () => {
