@@ -18,6 +18,9 @@ const mockServiceOrderRepo = {
 const mockVehicleService = {
   create: jest.fn()
 };
+const mockUserRepository = {
+  delete: jest.fn()
+};
 const mockClientService = {
   create: jest.fn()
 };
@@ -59,7 +62,8 @@ describe('ServiceOrderService', () => {
       mockClientRepo,
       mockInventoryRepo,
       mockClientService,
-      mockVehicleService
+      mockVehicleService,
+      mockUserRepository
     );
   });
 
@@ -147,7 +151,6 @@ describe('ServiceOrderService', () => {
       });
       expect(mockServiceRepo.findById).toHaveBeenCalledWith(mockServiceId);
       expect(mockServiceOrderRepo.create).toHaveBeenCalledWith({
-        clientId: mockClientId,
         vehicleId: mockVehicleId,
         mechanicId: mockMechanicId,
         services: [mockServiceId],
