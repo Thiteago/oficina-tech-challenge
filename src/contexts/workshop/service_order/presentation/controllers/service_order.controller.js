@@ -7,14 +7,16 @@ import { MechanicRepository } from '../../../mechanic/infra/prisma/mechanic.repo
 import { VehicleRepository } from '../../../vehicle/infra/prisma/vehicle.repository.js';
 import { ClientRepository } from '../../../client/infra/prisma/client.repository.js';
 import { InventoryRepository } from '../../../../inventory/inventory/infra/prisma/inventory.repository.js';
+import { UserRepository } from '../../../../identity/auth/infra/prisma/user.repository.js';
 
 const serviceOrderRepository = new ServiceOrderRepository();
 const serviceRepository = new ServiceRepository();
 const mechanicRepository = new MechanicRepository();
 const vehicleRepository = new VehicleRepository();
 const clientRepository = new ClientRepository();
+const userRepository = new UserRepository();
 const inventoryRepository = new InventoryRepository();
-const clientService = new ClientService(clientRepository);
+const clientService = new ClientService(clientRepository, userRepository);
 const vehicleService = new VehicleService(vehicleRepository, clientRepository);
 
 const serviceOrderService = new ServiceOrderService(
@@ -25,7 +27,8 @@ const serviceOrderService = new ServiceOrderService(
   clientRepository,
   inventoryRepository,
   clientService,
-  vehicleService
+  vehicleService,
+  userRepository
 );
 
 export class ServiceOrderController {

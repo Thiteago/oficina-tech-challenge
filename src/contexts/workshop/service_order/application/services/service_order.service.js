@@ -3,7 +3,7 @@ import { finishedStatuses } from "../../domain/constants/service_order.constants
 import eventBus from '../../../../../shared/infra/mail/event-bus.js';
 
 export class ServiceOrderService {
-  constructor(serviceOrderRepo, serviceRepo, mechanicRepo, vehicleRepo, clientRepo, inventoryRepo, clientService, vehicleService) {
+  constructor(serviceOrderRepo, serviceRepo, mechanicRepo, vehicleRepo, clientRepo, inventoryRepo, clientService, vehicleService, userRepo) {
     this.serviceOrderRepository = serviceOrderRepo;
     this.serviceRepository = serviceRepo;
     this.mechanicRepository = mechanicRepo;
@@ -12,6 +12,7 @@ export class ServiceOrderService {
     this.inventoryRepository = inventoryRepo;
     this.clientService = clientService;
     this.vehicleService = vehicleService;
+    this.userRepository = userRepo;
   }
 
   async create(data) {
@@ -36,7 +37,7 @@ export class ServiceOrderService {
     let client;
     let vehicle;
     let services = [];
-
+    
     if (data.client) {
       const clientResult = await this.clientService.create(data.client);
       if (clientResult.errors) {
@@ -44,11 +45,12 @@ export class ServiceOrderService {
       }
       client = clientResult.client;
     }
-
+    
     if (data.vehicle) {
       const vehicleResult = await this.vehicleService.create({ ...data.vehicle, clientId: client.id });
       if (vehicleResult.errors) {
         await this.clientRepository.delete(client.id);
+        await this.userRepository.delete(client.userId);
         return { errors: vehicleResult.errors };
       }
       vehicle = vehicleResult.vehicle;
@@ -67,13 +69,15 @@ export class ServiceOrderService {
         services = await Promise.all(servicePromises);
       } catch (error) {
         if (vehicle) await this.vehicleRepository.delete(vehicle.id);
-        if (client) await this.clientRepository.delete(client.id);
+        if (client) {
+          await this.clientRepository.delete(client.id);
+          await this.userRepository.delete(client.userId);
+        }
         return { errors: [error.message] };
       }
     }
 
     const serviceOrderData = {
-      clientId: client.id,
       vehicleId: vehicle.id,
       services: services.map(s => s.id),
       description: data.description,
@@ -81,7 +85,7 @@ export class ServiceOrderService {
     };
 
     const validator = new ServiceOrderValidator(
-      data,
+      serviceOrderData,
       this.serviceOrderRepository,
       this.serviceRepository,
       this.mechanicRepository,
@@ -93,6 +97,7 @@ export class ServiceOrderService {
     if (errors.length > 0) {
       await this.vehicleRepository.delete(vehicle.id);
       await this.clientRepository.delete(client.id);
+      await this.userRepository.delete(client.userId);
       return { errors };
     }
 
