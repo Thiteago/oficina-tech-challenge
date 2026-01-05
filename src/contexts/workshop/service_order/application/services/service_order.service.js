@@ -37,7 +37,11 @@ export class ServiceOrderService {
     let client;
     let vehicle;
     let services = [];
-    
+
+    if (!data.client || !data.vehicle || !data.serviceIds) {
+      return { errors: ["Dados incompletos para criação de ordem de serviço"] };
+    }
+
     if (data.client) {
       const clientResult = await this.clientService.create(data.client);
       if (clientResult.errors) {
