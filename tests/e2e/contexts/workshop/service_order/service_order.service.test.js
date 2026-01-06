@@ -15,11 +15,26 @@ const mockServiceOrderRepo = {
   findByClientId: jest.fn(),
   past30days: jest.fn(),
 };
-const mockServiceRepo = {};
+const mockVehicleService = {
+  create: jest.fn()
+};
+const mockUserRepository = {
+  delete: jest.fn()
+};
+const mockClientService = {
+  create: jest.fn()
+};
+
+const mockServiceRepo = {
+  findById: jest.fn(),
+};
 const mockMechanicRepo = {};
-const mockVehicleRepo = {};
+const mockVehicleRepo = {
+  delete: jest.fn(),
+};
 let mockClientRepo = {
   findById: jest.fn(),
+  delete: jest.fn()
 };
 const mockInventoryRepo = {};
 
@@ -45,7 +60,10 @@ describe('ServiceOrderService', () => {
       mockMechanicRepo,
       mockVehicleRepo,
       mockClientRepo,
-      mockInventoryRepo
+      mockInventoryRepo,
+      mockClientService,
+      mockVehicleService,
+      mockUserRepository
     );
   });
 
@@ -75,6 +93,179 @@ describe('ServiceOrderService', () => {
       expect(mockValidator.validateCreate).toHaveBeenCalled();
       expect(mockServiceOrderRepo.create).not.toHaveBeenCalled();
       expect(result).toEqual({ errors: validationErrors });
+    });
+  });
+
+  describe('createFull', () => {
+    const mockClientId = 'client-123';
+    const mockVehicleId = 'vehicle-123';
+    const mockServiceId = 'service-123';
+    const mockMechanicId = 'mechanic-123';
+
+    beforeEach(() => {
+      mockValidator.validateCreate.mockResolvedValue([]);
+    });
+
+    it('deve criar uma ordem de serviço completa com sucesso', async () => {
+      const mockData = {
+        client: {
+          name: 'John Doe',
+          phone: '123456789',
+          document: '12345678900',
+          documentType: 'CPF'
+        },
+        vehicle: {
+          make: 'Toyota',
+          model: 'Corolla',
+          year: 2022,
+          vin: 'VIN123456',
+          licensePlate: 'ABC1234'
+        },
+        serviceIds: [mockServiceId],
+        mechanicId: mockMechanicId,
+        description: 'Revisão completa'
+      };
+
+      const mockCreatedClient = { id: mockClientId, ...mockData.client };
+      const mockCreatedVehicle = { id: mockVehicleId, ...mockData.vehicle };
+      const mockService = { id: mockServiceId, name: 'Troca de óleo' };
+      const mockServiceOrder = {
+        id: 'order-123',
+        clientId: mockClientId,
+        vehicleId: mockVehicleId,
+        services: [mockServiceId],
+        description: 'Revisão completa'
+      };
+
+      mockClientService.create.mockResolvedValue({ client: mockCreatedClient });
+      mockVehicleService.create.mockResolvedValue({ vehicle: mockCreatedVehicle });
+      mockServiceRepo.findById.mockResolvedValue(mockService);
+      mockServiceOrderRepo.create.mockResolvedValue(mockServiceOrder);
+
+      const result = await serviceOrderService.createFull(mockData);
+
+      expect(mockClientService.create).toHaveBeenCalledWith(mockData.client);
+      expect(mockVehicleService.create).toHaveBeenCalledWith({
+        ...mockData.vehicle,
+        clientId: mockClientId
+      });
+      expect(mockServiceRepo.findById).toHaveBeenCalledWith(mockServiceId);
+      expect(mockServiceOrderRepo.create).toHaveBeenCalledWith({
+        vehicleId: mockVehicleId,
+        mechanicId: mockMechanicId,
+        services: [mockServiceId],
+        description: 'Revisão completa'
+      });
+      expect(result.serviceOrder).toEqual(mockServiceOrder);
+    });
+
+    it('deve retornar erro quando a criação do cliente falhar', async () => {
+      const mockData = {
+        client: {
+          name: 'John Doe'
+        },
+        vehicle: {
+          make: 'Toyota',
+          model: 'Corolla'
+        },
+        serviceIds: [mockServiceId],
+        mechanicId: mockMechanicId,
+        description: 'Revisão'
+      };
+
+      const clientErrors = ['Telefone é obrigatório', 'Documento é obrigatório'];
+      mockClientService.create.mockResolvedValue({ errors: clientErrors });
+
+      const result = await serviceOrderService.createFull(mockData);
+
+      expect(mockClientService.create).toHaveBeenCalledWith(mockData.client);
+      expect(mockVehicleService.create).not.toHaveBeenCalled();
+      expect(mockServiceRepo.findById).not.toHaveBeenCalled();
+      expect(mockServiceOrderRepo.create).not.toHaveBeenCalled();
+      expect(result.errors).toEqual(clientErrors);
+    });
+
+    it('deve retornar erro quando a criação do veículo falhar e fazer rollback do cliente', async () => {
+      const mockData = {
+        client: {
+          name: 'John Doe',
+          phone: '123456789',
+          document: '12345678900',
+          documentType: 'CPF'
+        },
+        vehicle: {
+          model: 'Corolla'
+        },
+        serviceIds: [mockServiceId],
+        mechanicId: mockMechanicId,
+        description: 'Revisão'
+      };
+
+      const mockCreatedClient = { id: mockClientId };
+      const vehicleErrors = ['Marca é obrigatória'];
+
+      mockClientService.create.mockResolvedValue({ client: mockCreatedClient });
+      mockVehicleService.create.mockResolvedValue({ errors: vehicleErrors });
+      mockClientRepo.delete.mockResolvedValue({ success: true });
+
+      const result = await serviceOrderService.createFull(mockData);
+
+      expect(mockClientService.create).toHaveBeenCalledWith(mockData.client);
+      expect(mockVehicleService.create).toHaveBeenCalledWith({
+        ...mockData.vehicle,
+        clientId: mockClientId
+      });
+      expect(mockClientRepo.delete).toHaveBeenCalledWith(mockClientId);
+      expect(mockServiceRepo.findById).not.toHaveBeenCalled();
+      expect(mockServiceOrderRepo.create).not.toHaveBeenCalled();
+      expect(result.errors).toEqual(vehicleErrors);
+    });
+
+    it('deve retornar erro quando serviço não for encontrado e fazer rollback de cliente e veículo', async () => {
+      const mockData = {
+        client: {
+          name: 'John Doe',
+          phone: '123456789',
+          document: '12345678900',
+          documentType: 'CPF'
+        },
+        vehicle: {
+          make: 'Toyota',
+          model: 'Corolla',
+          year: 2022,
+          vin: 'VIN123456',
+          licensePlate: 'ABC1234'
+        },
+        serviceIds: ['non-existent-service'],
+        mechanicId: mockMechanicId,
+        description: 'Revisão'
+      };
+
+      const mockCreatedClient = { id: mockClientId };
+      const mockCreatedVehicle = { id: mockVehicleId };
+
+      mockClientService.create.mockResolvedValue({ client: mockCreatedClient });
+      mockVehicleService.create.mockResolvedValue({ vehicle: mockCreatedVehicle });
+
+      mockServiceRepo.findById.mockResolvedValue(null);
+
+      mockClientRepo.delete.mockResolvedValue({ success: true });
+      mockVehicleRepo.delete.mockResolvedValue({ success: true });
+
+      const result = await serviceOrderService.createFull(mockData);
+
+      expect(mockClientService.create).toHaveBeenCalledWith(mockData.client);
+      expect(mockVehicleService.create).toHaveBeenCalledWith({
+        ...mockData.vehicle,
+        clientId: mockClientId
+      });
+      expect(mockServiceRepo.findById).toHaveBeenCalledWith('non-existent-service');
+
+      expect(mockVehicleRepo.delete).toHaveBeenCalledWith(mockVehicleId);
+      expect(mockClientRepo.delete).toHaveBeenCalledWith(mockClientId);
+
+      expect(mockServiceOrderRepo.create).not.toHaveBeenCalled();
+      expect(result.errors).toEqual(['Serviço com ID non-existent-service não encontrado.']);
     });
   });
 

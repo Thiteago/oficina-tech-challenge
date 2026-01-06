@@ -1,15 +1,18 @@
 import { ServiceOrderValidator } from "../validators/service_order.validator.js";
 import { finishedStatuses } from "../../domain/constants/service_order.constants.js";
-import  eventBus from '../../../../../shared/infra/mail/event-bus.js';
+import eventBus from '../../../../../shared/infra/mail/event-bus.js';
 
 export class ServiceOrderService {
-  constructor(serviceOrderRepo, serviceRepo, mechanicRepo, vehicleRepo, clientRepo, inventoryRepo) {
+  constructor(serviceOrderRepo, serviceRepo, mechanicRepo, vehicleRepo, clientRepo, inventoryRepo, clientService, vehicleService, userRepo) {
     this.serviceOrderRepository = serviceOrderRepo;
     this.serviceRepository = serviceRepo;
     this.mechanicRepository = mechanicRepo;
     this.vehicleRepository = vehicleRepo;
     this.clientRepository = clientRepo;
     this.inventoryRepository = inventoryRepo;
+    this.clientService = clientService;
+    this.vehicleService = vehicleService;
+    this.userRepository = userRepo;
   }
 
   async create(data) {
@@ -27,6 +30,77 @@ export class ServiceOrderService {
     }
 
     const serviceOrder = await this.serviceOrderRepository.create(data);
+    return { serviceOrder };
+  }
+
+  async createFull(data) {
+    let client;
+    let vehicle;
+    let services = [];
+
+    if (!data.client || !data.vehicle || !data.serviceIds || !Array.isArray(data.serviceIds) || data.serviceIds.length === 0) {
+      return { errors: ["Dados incompletos para criação de ordem de serviço"] };
+    }
+
+    const clientResult = await this.clientService.create(data.client);
+    if (clientResult.errors) {
+      return { errors: clientResult.errors };
+    }
+    client = clientResult.client;
+    
+    
+    const vehicleResult = await this.vehicleService.create({ ...data.vehicle, clientId: client.id });
+    if (vehicleResult.errors) {
+      await this.clientRepository.delete(client.id);
+      await this.userRepository.delete(client.userId);
+      return { errors: vehicleResult.errors };
+    }
+    vehicle = vehicleResult.vehicle;
+    
+    const servicePromises = (data.serviceIds || []).map(async (serviceId) => {
+      const service = await this.serviceRepository.findById(serviceId);
+      if (!service) {
+        throw new Error(`Serviço com ID ${serviceId} não encontrado.`);
+      }
+      return service;
+    });
+
+    try {
+      services = await Promise.all(servicePromises);
+    } catch (error) {
+      if (vehicle) await this.vehicleRepository.delete(vehicle.id);
+      if (client) {
+        await this.clientRepository.delete(client.id);
+        await this.userRepository.delete(client.userId);
+      }
+      return { errors: [error.message] };
+    }    
+
+    const serviceOrderData = {
+      vehicleId: vehicle.id,
+      services: services.map(s => s.id),
+      description: data.description,
+      ...(data.mechanicId && { mechanicId: data.mechanicId }),
+    };
+
+    const validator = new ServiceOrderValidator(
+      serviceOrderData,
+      this.serviceOrderRepository,
+      this.serviceRepository,
+      this.mechanicRepository,
+      this.vehicleRepository,
+      this.clientRepository
+    );
+    const errors = await validator.validateCreate();
+
+    if (errors.length > 0) {
+      await this.vehicleRepository.delete(vehicle.id);
+      await this.clientRepository.delete(client.id);
+      await this.userRepository.delete(client.userId);
+      return { errors };
+    }
+
+    const serviceOrder = await this.serviceOrderRepository.create(serviceOrderData);
     return { serviceOrder };
   }
 
