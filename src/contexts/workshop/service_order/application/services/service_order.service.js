@@ -38,48 +38,43 @@ export class ServiceOrderService {
     let vehicle;
     let services = [];
 
-    if (!data.client || !data.vehicle || !data.serviceIds) {
+    if (!data.client || !data.vehicle || !data.serviceIds || !Array.isArray(data.serviceIds) || data.serviceIds.length === 0) {
       return { errors: ["Dados incompletos para criação de ordem de serviço"] };
     }
 
-    if (data.client) {
-      const clientResult = await this.clientService.create(data.client);
-      if (clientResult.errors) {
-        return { errors: clientResult.errors };
-      }
-      client = clientResult.client;
+    const clientResult = await this.clientService.create(data.client);
+    if (clientResult.errors) {
+      return { errors: clientResult.errors };
     }
+    client = clientResult.client;
     
-    if (data.vehicle) {
-      const vehicleResult = await this.vehicleService.create({ ...data.vehicle, clientId: client.id });
-      if (vehicleResult.errors) {
+    
+    const vehicleResult = await this.vehicleService.create({ ...data.vehicle, clientId: client.id });
+    if (vehicleResult.errors) {
+      await this.clientRepository.delete(client.id);
+      await this.userRepository.delete(client.userId);
+      return { errors: vehicleResult.errors };
+    }
+    vehicle = vehicleResult.vehicle;
+    
+    const servicePromises = (data.serviceIds || []).map(async (serviceId) => {
+      const service = await this.serviceRepository.findById(serviceId);
+      if (!service) {
+        throw new Error(`Serviço com ID ${serviceId} não encontrado.`);
+      }
+      return service;
+    });
+
+    try {
+      services = await Promise.all(servicePromises);
+    } catch (error) {
+      if (vehicle) await this.vehicleRepository.delete(vehicle.id);
+      if (client) {
         await this.clientRepository.delete(client.id);
         await this.userRepository.delete(client.userId);
-        return { errors: vehicleResult.errors };
       }
-      vehicle = vehicleResult.vehicle;
-    }
-
-    if (data.serviceIds && Array.isArray(data.serviceIds)) {
-      const servicePromises = (data.serviceIds || []).map(async (serviceId) => {
-        const service = await this.serviceRepository.findById(serviceId);
-        if (!service) {
-          throw new Error(`Serviço com ID ${serviceId} não encontrado.`);
-        }
-        return service;
-      });
-
-      try {
-        services = await Promise.all(servicePromises);
-      } catch (error) {
-        if (vehicle) await this.vehicleRepository.delete(vehicle.id);
-        if (client) {
-          await this.clientRepository.delete(client.id);
-          await this.userRepository.delete(client.userId);
-        }
-        return { errors: [error.message] };
-      }
-    }
+      return { errors: [error.message] };
+    }    
 
     const serviceOrderData = {
       vehicleId: vehicle.id,
