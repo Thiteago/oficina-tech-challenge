@@ -3,3 +3,4 @@ node_modules
 /prisma/generated/prisma
 coverage
 secret.local.yaml
+/terraform/.terraform*
