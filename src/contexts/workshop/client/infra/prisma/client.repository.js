@@ -105,7 +105,13 @@ export class ClientRepository {
       data: { deletedAt: new Date() },
     });
   }
-
+  
+  async delete(id) {
+    return await prisma.client.delete({
+      where: { id },
+    });
+  }
+  
   async restore(id) {
     return await prisma.client.update({
       where: { id },

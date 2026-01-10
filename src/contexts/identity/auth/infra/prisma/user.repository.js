@@ -76,4 +76,10 @@ export class UserRepository {
       data: { status: 'INACTIVE' },
     });
   }
+
+  async delete(id) {
+    return await prisma.user.delete({
+      where: { id },
+    });
+  }
 }

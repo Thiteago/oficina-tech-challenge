@@ -32,6 +32,12 @@ export class VehicleRepository {
     });
   }
 
+  async delete(id) {
+    return await prisma.vehicle.delete({
+      where: { id },
+    });
+  }
+
   async findByIdIncludeDeleted(id) {
     return prisma.vehicle.findUnique({
       where: { id }
