@@ -4,3 +4,4 @@ node_modules
 coverage
 secret.local.yaml
 /terraform/.terraform*
+/terraform/terraform.tfvars
