@@ -1,10 +1,10 @@
 resource "aws_db_subnet_group" "db_subnet" {
-  name       = "oficina-db-subnet"
+  name       = var.subnet_name
   subnet_ids = module.vpc.private_subnets
 }
 
 resource "aws_db_instance" "postgres" {
-  identifier = "oficina-postgres"
+  identifier = var.db_identifier
 
   engine         = "postgres"
   engine_version = "15"
