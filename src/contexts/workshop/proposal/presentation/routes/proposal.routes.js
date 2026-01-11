@@ -27,7 +27,7 @@ router.patch(
   requireRole(['ADMIN', 'MECHANIC']),
   (req, res) => ProposalController.update(req, res)
 )
-router.put(
+router.patch(
   '/:id/updateStatus',
   authMiddleware,
   requireRole(['ADMIN', 'MECHANIC']),

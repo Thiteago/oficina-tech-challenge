@@ -3,3 +3,9 @@ node_modules
 /prisma/generated/prisma
 coverage
 secret.local.yaml
+regcred.local.yaml
+/terraform/.terraform*
+/terraform/terraform.tfvars
+/terraform/terraform.tfstate*
+/terraform/oficina-cluster-config
+/k8s/database/postgres-secret.yaml

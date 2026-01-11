@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: oficina-config
+  namespace: default
+  labels:
+    app: oficina-tech-challenge-api
+data:
+  APP_NAME: "oficina-tech-challenge-api"
+  APP_ENV: "development"
+  APP_PORT: "3000"
+  LOG_LEVEL: "info"
