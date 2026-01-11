@@ -1,11 +1,4 @@
-output "cluster_name" {
-  value = module.eks.cluster_name
-}
-
-output "cluster_endpoint" {
-  value = module.eks.cluster_endpoint
-}
-
-output "rds_endpoint" {
-  value = aws_db_instance.postgres.endpoint
+output "kubeconfig" {
+  value     = kind_cluster.local.kubeconfig
+  sensitive = true
 }
