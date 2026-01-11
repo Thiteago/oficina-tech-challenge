@@ -1,9 +1,22 @@
-apiVersion: v1
-kind: Secret
+apiVersion: apps/v1
+kind: Deployment
 metadata:
-  name: postgres-secrets
-type: Opaque
-stringData:
-  POSTGRES_DB: oficina_db
-  POSTGRES_USER: oficina_user
-  POSTGRES_PASSWORD: oficina_pass
+  name: postgres
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: postgres
+  template:
+    metadata:
+      labels:
+        app: postgres
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:15
+          ports:
+            - containerPort: 5432
+          envFrom:
+            - secretRef:
+                name: postgres-secrets

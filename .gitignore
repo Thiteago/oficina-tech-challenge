@@ -7,3 +7,4 @@ secret.local.yaml
 /terraform/terraform.tfvars
 /terraform/terraform.tfstate*
 /terraform/oficina-cluster-config
+/k8s/database/postgres-secret.yaml

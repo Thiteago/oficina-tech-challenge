@@ -1,49 +1,154 @@
-# Infraestrutura - Oficina Tech Challenge
+## 🚀 Oficina Tech Challenge – Infraestrutura Local com Terraform + Kubernetes
 
-Este diretório contém os scripts Terraform responsáveis por provisionar
-a infraestrutura na AWS.
+Este projeto utiliza Infraestrutura como Código (IaC) para provisionar um ambiente local com:
 
-## Recursos criados
-- VPC com subnets públicas e privadas
-- Cluster Kubernetes (EKS)
-- Banco de Dados PostgreSQL (RDS)
+- Docker
+- Kubernetes (Kind)
+- Terraform
+- PostgreSQL em container
+- API Node.js (Express)
 
-## Pré-requisitos
-- Terraform >= 1.6
-- AWS CLI instalado
-- Conta AWS Academy
+| ⚠️ Este setup é LOCAL, sem uso de AWS ou cloud.
 
-## Passo a Passo
-1. Instale o terraform <br>
-<b>Acesse <a href="https://developer.hashicorp.com/terraform/tutorials/aws-get-started/install-cli"> aqui</a> para instalar</b>
+### 📋 Pré-requisitos
+- Docker
+- Kubectl
+- Kind (Kubernetes local)
+- Terraform
 
-2. Instale AWS CLI
+### 🐳 Docker – Imagem da aplicação
+⚠️ Importante sobre a imagem
+
+A aplicação usa a imagem:
 ```
-sudo dnf install awscli
-# OU
-sudo apt install awscli
+teagou/oficina-tech-challenge:latest
 ```
-3. Configure as credentials do AWS CLI
+Essa imagem é PRIVADA no Docker Hub.
+
+Você tem duas opções:
+1. Opção 1 (Recomendada – Local) <br>
+Build local da imagem
 ```
-sudo nano .aws/credentials
+docker build -t oficina-tech-challenge:local .
 ```
-Escreve suas credentials no arquivo:
+Carregar imagem no cluster Kind
 ```
-aws_access_key_id= sua key id
-aws_secret_access_key= sua access key
-aws_session_token= sua session token
+kind load docker-image oficina-tech-challenge:local --name oficina-cluster
 ```
-4. Acesse a pasta terraform do projeto
+
+📌 Nesse caso, o deployment.yaml deve usar:
 ```
-oficina-tech-challenge/terraform
+image: oficina-tech-challenge:local
+imagePullPolicy: IfNotPresent
 ```
-Rode:
+
+2. Opção 2 – Usar imagem privada do Docker Hub
+Se optar por usar a imagem privada teagou/oficina-tech-challenge:latest:
+Criar secret de autenticação do Docker Hub
 ```
-terraform init # primeira vez
-# OU
-terraform init -upgrade # em caso de alteracao de codigo
+kubectl create secret docker-registry regcred \
+  --docker-username=teagou \
+  --docker-password=SEU_TOKEN_DO_DOCKER_HUB \
+  --docker-email=seu@email.com
 ```
-Logo após:
+
+### 🏗️ Terraform – Criando o cluster Kubernetes local
+
+Entrar na pasta de Terraform
 ```
-terraform plan
+cd terraform
+```
+Inicializar
+```
+terraform init
+```
+Aplicar infraestrutura
+```
+terraform apply
+```
+Confirme com `yes`
+
+### Kubernetes Secrets
+#### Criando o secret do PostgreSQL
+Copie o template:
+```
+cp k8s/postgres-secret.template.yaml k8s/postgres-secret.yaml
+```
+Edite o arquivo:
+```
+apiVersion: v1
+kind: Secret
+metadata:
+  name: postgres-secret
+type: Opaque
+stringData:
+  POSTGRES_DB: oficina
+  POSTGRES_USER: postgres
+  POSTGRES_PASSWORD: postgres123
+```
+#### Criando o secret da aplicação
+Copie o template:
+```
+cp k8s/secret.template.yaml k8s/oficina-secrets.yaml
+```
+Edite:
+```
+stringData:
+  DATABASE_URL: postgres://postgres:postgres123@postgres:5432/oficina
+  JWT_SECRET: minha_chave_secreta
+```
+### ☸️ Subindo os manifests Kubernetes
+Na raiz do projeto:
+```
+kubectl apply -f k8s/ --recursive
+```
+### Verificando se está tudo rodando
+Pods
+```
+kubectl get pods
+```
+Esperado:
+```
+READY   STATUS
+1/1     Running
+```
+Services
+```
+kubectl get svc
+
+
+```
+Logs da aplicação
+```
+kubectl logs deployment/oficina-techchallenge
+```
+
+### 🌐 Acessando a aplicação
+Acesse:
+```
+curl http://localhost:32000/health
+```
+### 🛑 Parar tudo
+Remover recursos Kubernetes
+```
+kubectl delete -f k8s/ --recursive
+```
+Destruir cluster Terraform
+```
+cd terraform
+terraform destroy
+```
+### 🧪 Debug rápido
+Ver events do pod
+```
+kubectl describe pod <nome-do-pod>
+```
+Ver variáveis de ambiente no container
+```
+kubectl exec -it <pod> -- env | grep DATABASE
+```
+Ver secrets (decodificando)
+```
+kubectl get secret oficina-secrets \
+  -o jsonpath="{.data.DATABASE_URL}" | base64 --decode
 ```
