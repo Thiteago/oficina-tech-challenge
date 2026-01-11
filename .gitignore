@@ -5,3 +5,5 @@ coverage
 secret.local.yaml
 /terraform/.terraform*
 /terraform/terraform.tfvars
+/terraform/terraform.tfstate*
+/terraform/oficina-cluster-config
