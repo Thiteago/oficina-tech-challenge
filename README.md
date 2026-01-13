@@ -31,7 +31,7 @@ O sistema proposto visa resolver esses problemas oferecendo uma **API RESTful** 
 
 ## 🧱 Arquitetura
 
-O projeto segue o padrão **Domain-Driven Design (DDD)**, estruturado em camadas bem definidas para favorecer a manutenção e evolução do código.
+O projeto segue a arquitetura **Clean Architecture** juntamente com **Domain-Driven Design (DDD)**, estruturado em camadas bem definidas para favorecer a manutenção e evolução do código.
 ```
 └── src
     ├── contexts
@@ -96,6 +96,10 @@ Crie um arquivo `.env` na raiz do projeto com as seguintes variáveis:
 DATABASE_URL=postgresql://usuario:senha@db:5432/oficina
 JWT_SECRET=sua_chave_secreta_aqui
 ```
+
+### 📘 Documentação de IaC (Infrastructure as Code)
+[Documentação de Infraestrutura](infra/infra.md)
+
 
 ### ▶️ Executar com Docker Compose
 
