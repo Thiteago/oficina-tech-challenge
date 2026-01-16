@@ -50,8 +50,36 @@ jobs:
       - name: Run linting
         run: npm run lint || echo "No lint script found"
 
-  build-and-push:
+  build-app:
     needs: ci
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Generate Prisma Client
+        run: npx prisma generate
+
+      - name: Build application
+        run: npm run build
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: oficina-techchallenge-app
+          path: dist
+
+  build-and-push:
+    needs: build-app
     runs-on: ubuntu-latest
     if: github.event_name == 'push' 
     
