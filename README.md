@@ -166,6 +166,8 @@ Componentes de infraestrutura:
 - **Terraform:**
   Responsável pelo provisionamento do cluster EKS e demais recursos necessários, permitindo automação completa da infraestrutura.
 
+  **Nota**: O Terraform é executado localmente neste projeto, visando maior comodidade no desenvolvimento e controle de custos, especialmente devido às limitações de crédito do ambiente AWS Academy.
+
 ---
 ### 🔄 Fluxo de Deploy (CI/CD)
 
