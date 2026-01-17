@@ -70,10 +70,7 @@ sudo mv kubectl /usr/local/bin/
 
 ### Instalar Terraform
 
-```bash
-sudo apt-get update && sudo apt-get install -y terraform
-```
-
+(Link de Download da página oficial)[https://developer.hashicorp.com/terraform/tutorials/aws-get-started/install-cli]
 ---
 
 ## 🚀 Execução Local (Passo a Passo)
@@ -108,7 +105,7 @@ terraform apply
 Copie o template:
 
 ```bash
-cp k8s/postgres-secret.template.yaml k8s/postgres-secret.yaml
+cp k8s/templates/database/postgres-secret.template.yaml k8s/apply/database/postgres-secret.yaml
 ```
 
 Edite o arquivo `postgres-secret.yaml` preenchendo:
@@ -124,7 +121,7 @@ Edite o arquivo `postgres-secret.yaml` preenchendo:
 Copie o template:
 
 ```bash
-cp k8s/secret.template.yaml k8s/secret.yaml
+cp k8s/templates/api/secret.template.yaml k8s/apply/api/secret.local.yaml
 ```
 
 Preencha:
@@ -140,17 +137,19 @@ A imagem da API é **privada no Docker Hub** (`teagou/oficina-tech-challenge:lat
 
 ```bash
 kubectl create secret docker-registry regcred \
-  --docker-username=teagou \
-  --docker-password=<TOKEN> \
-  --docker-server=https://index.docker.io/v1/
+  --docker-server=https://index.docker.io/v1/ \
+  --docker-username=SEU_USUARIO \
+  --docker-password=SEU_ACCESS_TOKEN \
+  --docker-email=SEU_EMAIL \
+  --dry-run=client -o yaml > k8s/apply/api/regcred.local.yaml
 ```
-
 ---
 
 ### 5️⃣ Subir os recursos Kubernetes
 
 ```bash
-kubectl apply -f k8s/ --recursive
+kubectl apply -f k8s/apply/api/ --recursive
+kubectl apply -f k8s/apply/database/ --recursive
 ```
 
 ---
@@ -158,7 +157,7 @@ kubectl apply -f k8s/ --recursive
 ### 6️⃣ Executar migrations do banco (Prisma)
 
 ```bash
-kubectl apply -f k8s/prisma-migrate-job.yaml
+kubectl apply -f k8s/apply/jobs/prisma-migrate-job.yaml
 ```
 
 Ver logs:
@@ -236,7 +235,7 @@ kubectl exec -it <postgres-pod> -- psql -U <user> -d <db>
 ## 🧹 Parar tudo
 
 ```bash
-kubectl delete -f k8s/ --recursive
+kubectl delete -f k8s/apply/ --recursive
 ```
 
 Remover cluster:

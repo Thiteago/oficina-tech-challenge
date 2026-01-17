@@ -1,0 +1,7 @@
+apiVersion: v1
+data:
+  .dockerconfigjson: eyJhdXRocyI6eyJodHRwczovL2luZGV4LmRvY2tlci5pby92MS8iOnsidXNlcm5hbWUiOiJ0ZWFnb3UiLCJwYXNzd29yZCI6ImRja3JfcGF0X19zVTF1Vk9jeUV1U3B5NGlrYXNhVnhtbG54NCIsImVtYWlsIjoicGVkcm9sZW9uLnBjQG91dGxvb2suY29tIiwiYXV0aCI6ImRHVmhaMjkxT21SamEzSmZjR0YwWDE5elZURjFWazlqZVVWMVUzQjVOR2xyWVhOaFZuaHRiRzU0TkE9PSJ9fX0=
+kind: Secret
+metadata:
+  name: regcred
+type: kubernetes.io/dockerconfigjson
