@@ -1,0 +1,18 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: prisma-migrate
+spec:
+  backoffLimit: 1
+  template:
+    spec:
+      restartPolicy: Never
+      imagePullSecrets:
+        - name: regcred
+      containers:
+        - name: prisma-migrate
+          image: teagou/oficina-tech-challenge:latest
+          command: ["sh", "-c", "npx prisma migrate deploy"]
+          envFrom:
+            - secretRef:
+                name: oficina-secrets
