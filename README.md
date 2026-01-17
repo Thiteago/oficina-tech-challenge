@@ -29,6 +29,51 @@ O sistema proposto visa resolver esses problemas oferecendo uma **API RESTful** 
 
 ---
 
+## 🧭 Evolução do Projeto por Fases
+
+O sistema da Oficina Mecânica está sendo desenvolvido de forma evolutiva, dividido em fases incrementais, conforme os desafios propostos no Tech Challenge da FIAP.
+Cada fase adiciona novos requisitos técnicos, arquiteturais e de infraestrutura, preparando a aplicação para ambientes produtivos e escaláveis.
+
+### 🔹 Fase 1 – MVP Funcional (Concluída)
+
+Objetivo:
+Desenvolver a primeira versão funcional (MVP) do back-end do sistema da oficina mecânica, aplicando Domain-Driven Design (DDD), boas práticas de qualidade de software e segurança.
+
+Principais entregas:
+- API REST para gestão de Ordens de Serviço (OS), clientes, veículos, serviços e peças;
+- Geração e acompanhamento do status das Ordens de Serviço;
+- Autenticação JWT para rotas administrativas;
+- Validação de dados sensíveis (CPF/CNPJ, placa);
+- Testes automatizados para os fluxos principais;
+- Aplicação containerizada com Docker e ambiente local via Docker Compose;
+- Documentação das APIs via Swagger.
+
+### Vídeo demonstrativo: https://youtu.be/TT4g2X-X5QE
+
+### 🔹 Fase 2 – Qualidade, Escalabilidade e Automação (Atual)
+
+Objetivo:
+Evoluir a aplicação desenvolvida na Fase 1 para garantir qualidade, resiliência, escalabilidade e automação, utilizando práticas modernas de infraestrutura e entrega contínua.
+
+Principais objetivos desta fase:
+- Refatoração do código aplicando Clean Architecture e Clean Code;
+- Ampliação da cobertura de testes automatizados;
+- Conteinerização completa da aplicação;
+- Orquestração com Kubernetes, incluindo:
+  - Deployments;
+  - Services;
+  - ConfigMaps e Secrets;
+  - Horizontal Pod Autoscaler (HPA);
+- Provisionamento da infraestrutura em nuvem utilizando Terraform;
+- Implementação de pipeline CI/CD automatizado, incluindo:
+  - Build da aplicação;
+  - Execução de testes;
+  - Build e push da imagem Docker;
+  - Deploy automatizado no cluster Kubernetes.
+
+### Vídeo demonstrativo: https://youtu.be/Mt2KoIdG_48
+---
+
 ## 🧱 Arquitetura
 
 O projeto segue a arquitetura **Clean Architecture** juntamente com **Domain-Driven Design (DDD)**, estruturado em camadas bem definidas para favorecer a manutenção e evolução do código.
@@ -71,6 +116,81 @@ O projeto segue a arquitetura **Clean Architecture** juntamente com **Domain-Dri
 ```
 
 ---
+
+### 📦 Componentes da Aplicação
+
+<p align="center">
+  <img src="https://i.imgur.com/sv5sGA2.jpeg"
+       alt="Diagrama dos componentes"
+       width="800" />
+</p>
+
+- **Camada de Apresentação (Presentation Layer):**
+  Responsável pela exposição da API REST, contendo controllers, rotas e documentação Swagger.
+  Atua como ponto de entrada das requisições HTTP.
+
+- **Camada de Aplicação (Application Layer):**
+  Contém os serviços de aplicação e regras de orquestração dos casos de uso, coordenando as operações entre domínio e infraestrutura.
+
+- **Camada de Domínio (Domain Layer):**
+  Núcleo da aplicação, contendo entidades, value objects e regras de negócio, independente de frameworks ou infraestrutura.
+
+- **Camada de Infraestrutura (Infrastructure Layer):**
+  Implementa detalhes técnicos como persistência de dados (Prisma/PostgreSQL), envio de e-mails, autenticação JWT e integrações externas.
+---
+
+### 🏗️ Infraestrutura Provisionada
+
+<p align="center">
+  <img src="https://i.imgur.com/19phLJL.png"
+       alt="Diagrama dos componentes"
+       width="300" />
+</p>
+
+A infraestrutura da aplicação é provisionada na AWS utilizando Infrastructure as Code (IaC) com Terraform, garantindo reprodutibilidade, versionamento e automação.
+
+Componentes de infraestrutura:
+- **Amazon EKS (Elastic Kubernetes Service):**
+  Cluster Kubernetes responsável pela orquestração dos containers da aplicação.
+
+- **Kubernetes:**
+  Utilizado para gerenciar:
+  - Deployments da API;
+  - Services para exposição interna/externa;
+  - ConfigMaps e Secrets para configuração e dados sensíveis;
+  - Horizontal Pod Autoscaler (HPA) para escalabilidade automática baseada em métricas de CPU/memória.
+
+- **Docker:**
+  A aplicação é empacotada em imagens Docker utilizadas tanto no ambiente local quanto no cluster Kubernetes.
+
+- **Terraform:**
+  Responsável pelo provisionamento do cluster EKS e demais recursos necessários, permitindo automação completa da infraestrutura.
+
+---
+### 🔄 Fluxo de Deploy (CI/CD)
+
+<p align="center">
+  <img src="https://i.imgur.com/oXRAbEz.png"
+       alt="Diagrama dos componentes"
+      />
+</p>
+
+O deploy da aplicação é totalmente automatizado através de uma pipeline de Integração Contínua e Entrega Contínua (CI/CD).
+
+Fluxo do pipeline:
+1. Commit de código no repositório Git;
+2. Execução do pipeline de CI:
+   - Instalação das dependências;
+   - Execução dos testes automatizados;
+   - Build da aplicação;
+3. Build da imagem Docker da aplicação;
+4. Push da imagem para o registry;
+5. Pipeline de CD:
+   - Aplicação dos manifestos Kubernetes;
+   - Deploy da nova versão da aplicação no cluster EKS;
+   - Atualização automática dos pods;
+6. O Kubernetes gerencia a escalabilidade e disponibilidade da aplicação.
+
 
 ## ⚙️ Tecnologias utilizadas
 
@@ -166,3 +286,5 @@ SMTP_USER=seu-usuario-smtp
 SMTP_PASS=sua-senha-super-segura
 SMTP_SECURE=true
 ```
+
+---
