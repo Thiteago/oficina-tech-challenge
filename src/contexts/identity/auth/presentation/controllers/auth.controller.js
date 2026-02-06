@@ -1,10 +1,12 @@
 import { AuthService } from "../../application/auth.service.js";
 import { UserRepository } from "../../infra/prisma/user.repository.js";
 import { RefreshTokenRepository } from "../../infra/prisma/refresh-token.repository.js";
+import { ClientRepository } from "../../../../workshop/client/infra/prisma/client.repository.js";
 
 const userRepository = new UserRepository();
 const refreshTokenRepository = new RefreshTokenRepository();
-const authServiceInstance = new AuthService(userRepository, refreshTokenRepository);
+const clientRepository = new ClientRepository();
+const authServiceInstance = new AuthService(userRepository, refreshTokenRepository, clientRepository);
 
 export class AuthController {
   static async login(req, res) {
@@ -74,6 +76,26 @@ export class AuthController {
     } catch (error) {
       console.error(error)
       return res.status(500).json({ error: "Internal server error" });
+    }
+  }
+
+  static async validateUser(req, res){
+    try{
+      const result = await authServiceInstance.findClientByCPF(req.body)
+
+      if (result.status != 201) {
+        return res.status(result.status).json({ error: result.error });
+      }
+
+      return res.status(201).json({ 
+        exists: true,
+        status: result.data.client.user.status,
+        client_id: result.data.client.id,
+        id: result.data.client.user.id
+      })
+    }catch (error){
+      console.error(error)
+      return res.status(500).json({ error: "Internal server error" })
     }
   }
 }

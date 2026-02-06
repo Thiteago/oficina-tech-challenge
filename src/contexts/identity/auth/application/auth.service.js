@@ -2,9 +2,10 @@ import { UserValidator } from "./validators/user.validator.js";
 import { AuthValidator } from "./validators/auth.validator.js";
 
 export class AuthService {
-  constructor(userRepository, refreshTokenRepository) {
+  constructor(userRepository, refreshTokenRepository, clientRepository) {
     this.userRepository = userRepository;
     this.refreshTokenRepository = refreshTokenRepository;
+    this.clientRepository = clientRepository
   }
 
   async authenticateUser(dataForm) {
@@ -65,6 +66,25 @@ export class AuthService {
       const { token, refreshToken } = await this.refreshTokenRepository.regenerateRefreshToken(storedToken);
       
       return { status: 201, data: { token, refreshToken } };
+    } catch (error) {
+      console.error(error)
+      return { status: 500, error: "Internal server error" };
+    }
+  }
+
+  async findClientByCPF(dataForm){
+    try{
+      const authValidator = new AuthValidator(this.clientRepository, dataForm);
+      const errors = await authValidator.validateCpf();
+      
+      if (errors?.length > 0) {
+        return { status: 400, error: errors };
+      }
+
+      const { cpf } = dataForm;
+      const client = await this.clientRepository.findByDocument(cpf);
+      
+      return { status: 201, data: { client } };
     } catch (error) {
       console.error(error)
       return { status: 500, error: "Internal server error" };
