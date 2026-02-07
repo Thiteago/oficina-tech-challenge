@@ -143,7 +143,13 @@ export class ClientRepository {
   }
 
   async findByDocument(document) {
-    const client = await prisma.client.findFirst({ where: { document } });
+    document = document.replaceAll(/\D/g, '');
+    const client = await prisma.client.findFirst({
+      where: { document },
+      include: {
+        user: true
+      }
+    });
     return client ? new Client(client) : null;
   }
 }

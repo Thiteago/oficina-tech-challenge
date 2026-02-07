@@ -25,6 +25,16 @@ export async function authMiddleware(req, res, next) {
   }
 }
 
+export async function internalAuth(req, res, next){
+  const token = req.headers['x-internal-token']
+
+  if (token !== process.env.LAMBDA_INTERNAL_TOKEN) {
+    return res.sendStatus(401)
+  }
+
+  next()
+}
+
 export const requireRole = (roles) => {
   return (req, res, next) => {
     if (!req.user || !roles.includes(req.user.role)) {
