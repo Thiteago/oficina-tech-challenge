@@ -71,7 +71,7 @@ jobs:
           cat <<EOF > k8s/templates/api/regcred.yaml
           apiVersion: v1
           data:
-            .dockerconfigjson: $DOCKER_CONFIG_JSON
+            .dockerconfigjson: "$DOCKER_CONFIG_JSON"
           kind: Secret
           metadata:
             name: regcred
