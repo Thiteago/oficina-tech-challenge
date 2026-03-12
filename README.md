@@ -82,6 +82,8 @@ Evoluir a aplicação desenvolvida na Fase 2 para elevar a aplicação a um nív
 -Repositório 2: <a href="https://github.com/pedrosrc/infra-terraform-tech-challenge" target="_blank">Infraestrutura Kubernetes (Terraform)</a> <br>
 -Repositório 3:<a href="https://github.com/pedrosrc/database-terraform-soat" target="_blank"> Infraestrutura do Banco de Dados Gerenciado (Terraform)</a><br> 
 
+[Documentacao de IaC](docs/iac.md)
+
 ---
 
 ## 🧱 Arquitetura
@@ -147,53 +149,6 @@ O projeto segue a arquitetura **Clean Architecture** juntamente com **Domain-Dri
 
 - **Camada de Infraestrutura (Infrastructure Layer):**
   Implementa detalhes técnicos como persistência de dados (Prisma/PostgreSQL), envio de e-mails, autenticação JWT e integrações externas.
----
-
-### 🏗️ Infraestrutura (IaC)
-
-```
-k8s/
-├── apply/
-│   └── api/
-│       ├── configMap.yaml       # Configurações globais (App Name, Port, Log Level)
-│       ├── deployment.yaml      # Definição do Pod, Replicas e Migrações (initContainer)
-│       ├── hpa.yaml             # Configuração de Auto-scaling (HPA) baseado em CPU
-│       └── service.yaml         # Exposição da API via LoadBalancer da AWS
-└── templates/
-    └── api/
-        ├── regcred.template.yaml # Template para o Secret de autenticação do Docker Hub
-        └── secret.template.yaml  # Template para DATABASE_URL (RDS) e JWT_SECRET
-```
-
-<b>Diagrama de Arquitetura da Pasta</b>
-```mermaid
-graph TD
-    subgraph "k8s/templates (Segurança)"
-        T1[regcred.template] -->|envsubst| S1(Secret: regcred)
-        T2[secret.template] -->|envsubst| S2(Secret: oficina-secrets)
-    end
-
-    subgraph "k8s/apply (Execução)"
-        CM[configMap.yaml] --> Pod
-        S1 -.->|ImagePullSecrets| Pod
-        S2 -.->|EnvVars| Pod
-        
-        subgraph Pod [Deployment.yaml]
-            IC[initContainer: Prisma Migrate] --> APP[Container: Node.js API]
-        end
-        
-        SVC[service.yaml] -->|Direciona Tráfego| Pod
-        HPA[hpa.yaml] -->|Monitora CPU| Pod
-    end
-
-    Pod -->|Conecta| RDS[(AWS RDS PostgreSQL)]
-```
-<b>Descrição dos Componentes</b>
-- `templates/api/`: Contém os arquivos base que o CI/CD utiliza para injetar as Secrets do GitHub. O arquivo `secret.template.yaml` é essencial para conectar a aplicação ao banco de dados gerenciado criado no Repositório 3.
-
-- `apply/api/deployment.yaml`: Agora centraliza a lógica de implantação. A inclusão do `initContainers` garante que as migrações do Prisma sejam executadas antes da API iniciar, mantendo a consistência do schema no RDS.
-- `apply/api/service.yaml`: Define o tipo `LoadBalancer`, que no ambiente AWS provisionará automaticamente um ELB (Elastic Load Balancer) para expor a aplicação na internet.
-- `apply/api/hpa.yaml`: Garante a alta disponibilidade solicitada no desafio, permitindo que a aplicação escale de 1 a 10 réplicas conforme a carga de processamento.
 
 ---
 ### 🔄 Fluxo de Deploy (CI/CD)
