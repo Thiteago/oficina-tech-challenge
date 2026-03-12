@@ -1,6 +1,7 @@
 import { ServiceOrderValidator } from "../validators/service_order.validator.js";
 import { finishedStatuses } from "../../domain/constants/service_order.constants.js";
 import eventBus from '../../../../../shared/infra/mail/event-bus.js';
+import newrelic from 'newrelic'
 
 export class ServiceOrderService {
   constructor(serviceOrderRepo, serviceRepo, mechanicRepo, vehicleRepo, clientRepo, inventoryRepo, clientService, vehicleService, userRepo) {
@@ -26,10 +27,17 @@ export class ServiceOrderService {
     const errors = await validator.validateCreate();
 
     if (errors.length > 0) {
+      newrelic.recordCustomEvent('ServiceOrderFailed', {
+        acao: 'create_rejected',
+        errors: errors.join(', '),
+      });
       return { errors };
     }
 
     const serviceOrder = await this.serviceOrderRepository.create(data);
+    newrelic.recordCustomEvent('ServiceOrderSuccess', {
+      acao: 'created'
+    });
     return { serviceOrder };
   }
 
@@ -44,6 +52,10 @@ export class ServiceOrderService {
 
     const clientResult = await this.clientService.create(data.client);
     if (clientResult.errors) {
+      newrelic.recordCustomEvent('ServiceOrderFailed', {
+        acao: 'create_rejected',
+        errors: clientResult.errors.join(', '),
+      });
       return { errors: clientResult.errors };
     }
     client = clientResult.client;
@@ -101,12 +113,19 @@ export class ServiceOrderService {
     }
 
     const serviceOrder = await this.serviceOrderRepository.create(serviceOrderData);
+    newrelic.recordCustomEvent('ServiceOrderSuccess', {
+      acao: 'created'
+    });
     return { serviceOrder };
   }
 
   async get(id) {
     const serviceOrder = await this.serviceOrderRepository.findById(id);
     if (!serviceOrder) {
+      newrelic.recordCustomEvent('ServiceOrderFailed', {
+        acao: 'get_rejected',
+        errors: "Ordem de serviço não encontrada",
+      });
       return { errors: ["Ordem de serviço não encontrada"] };
     }
     return { serviceOrder };
@@ -162,6 +181,10 @@ export class ServiceOrderService {
     const errors = await validator.validateUpdate(id);
 
     if (errors.length > 0) {
+      newrelic.recordCustomEvent('ServiceOrderFailed', {
+        acao: 'update_rejected',
+        errors: errors.join(', '),
+      });
       return { errors };
     }
 
@@ -178,6 +201,10 @@ export class ServiceOrderService {
     const errors = await validator.validateRestore(id);
 
     if (errors.length > 0) {
+      newrelic.recordCustomEvent('ServiceOrderFailed', {
+        acao: 'restore_rejected',
+        errors: errors.join(', '),
+      });
       return { errors };
     }
 
@@ -197,6 +224,10 @@ export class ServiceOrderService {
     const errors = await validator.validateDelete(id);
 
     if (errors.length > 0) {
+      newrelic.recordCustomEvent('ServiceOrderFailed', {
+        acao: 'delete_rejected',
+        errors: errors.join(', '),
+      });
       return { errors };
     }
 
@@ -214,6 +245,10 @@ export class ServiceOrderService {
     const errors = await validator.validateSetMechanic(id);
 
     if (errors.length > 0) {
+      newrelic.recordCustomEvent('ServiceOrderFailed', {
+        acao: 'setMechanic_rejected',
+        errors: errors.join(', '),
+      });
       return { errors };
     }
 
@@ -238,6 +273,10 @@ export class ServiceOrderService {
     const errors = await validator.validateDefineStatus(id, status);
 
     if (errors.length > 0) {
+      newrelic.recordCustomEvent('ServiceOrderFailed', {
+        acao: 'defineStatus_rejected',
+        errors: errors.join(', '),
+      });
       return { errors };
     }
 
@@ -272,6 +311,10 @@ export class ServiceOrderService {
     );
     const errors = await validator.validateListByClient(clientId);
     if (errors.length > 0) {
+      newrelic.recordCustomEvent('ServiceOrderFailed', {
+        acao: 'listByClient_rejected',
+        errors: errors.join(', '),
+      });
       return { errors };
     }
     const serviceOrders = await this.serviceOrderRepository.findByClientId(clientId);

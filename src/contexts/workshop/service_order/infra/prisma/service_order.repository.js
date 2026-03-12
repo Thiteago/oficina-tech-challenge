@@ -1,4 +1,5 @@
 import prisma from "../../../../../shared/infra/database/prisma.js";
+import newrelic from 'newrelic'
 import { ServiceOrder } from "../../domain/entities/service_order.entity.js";
 import { ProposalRepository } from '../../../proposal/infra/prisma/proposal.repository.js'
 
@@ -192,6 +193,11 @@ export class ServiceOrderRepository {
       }
     }
 
+    const lastStatusEntry = await prisma.service_Order_Status_History.findFirst({
+      where: { serviceOrderId: id },
+      orderBy: { createdAt: 'desc' },
+    });
+
     const statusHistory = await prisma.service_Order_Status_History.create({
       data: {
         status,
@@ -199,6 +205,28 @@ export class ServiceOrderRepository {
       },
       include: { serviceOrder: {include: { services: { include: { service: { include: { serviceResources: true } } } }, vehicle: true, proposal: true, status: true }}}
     })
+
+    if (lastStatusEntry) {
+      const startTime = new Date(lastStatusEntry.createdAt).getTime();
+      const endTime = new Date(statusHistory.createdAt).getTime();
+      const durationInSeconds = (endTime - startTime) / 1000;
+
+      newrelic.recordCustomEvent('ServiceOrderStatusChange', {
+        serviceOrderId: id,
+        fromStatus: lastStatusEntry.status,
+        toStatus: status,
+        durationInSeconds: durationInSeconds,
+        durationInMinutes: durationInSeconds / 60 
+      });
+    } else {
+      newrelic.recordCustomEvent('ServiceOrderStatusChange', {
+        serviceOrderId: id,
+        fromStatus: 'NONE',
+        toStatus: status,
+        durationInSeconds: 0,
+        durationInMinutes: 0
+      });
+    }
 
     return new ServiceOrder(statusHistory.serviceOrder);
   }
