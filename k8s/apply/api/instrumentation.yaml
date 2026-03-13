@@ -1,0 +1,17 @@
+
+apiVersion: newrelic.com/v1alpha2
+kind: Instrumentation
+metadata:
+  name: newrelic-instrumentation
+  namespace: newrelic
+spec:
+  agent:
+    language: nodejs
+    image: newrelic/newrelic-node-init:latest
+    env:
+      - name: NEW_RELIC_APP_NAME
+        value: "oficina-tech-challenge-api"
+      - name: NEW_RELIC_APPLICATION_LOGGING_ENABLED
+        value: "true"
+      - name: NEW_RELIC_APPLICATION_LOGGING_FORWARDING_ENABLED
+        value: "true"

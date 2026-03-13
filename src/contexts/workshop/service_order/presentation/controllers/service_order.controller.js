@@ -8,6 +8,7 @@ import { VehicleRepository } from '../../../vehicle/infra/prisma/vehicle.reposit
 import { ClientRepository } from '../../../client/infra/prisma/client.repository.js';
 import { InventoryRepository } from '../../../../inventory/inventory/infra/prisma/inventory.repository.js';
 import { UserRepository } from '../../../../identity/auth/infra/prisma/user.repository.js';
+import newrelic from 'newrelic'
 
 const serviceOrderRepository = new ServiceOrderRepository();
 const serviceRepository = new ServiceRepository();
@@ -38,6 +39,9 @@ export class ServiceOrderController {
       if (errors) return res.status(400).json({ error: errors });
       return res.status(201).json(serviceOrder);
     } catch (error) {
+      newrelic.noticeError(error, {
+        'serviceOrder.action': 'create',
+      });
       console.error(error)
       return res.status(500).json({ error: 'Internal server error' });
     }
@@ -49,6 +53,9 @@ export class ServiceOrderController {
       if (errors) return res.status(400).json({ error: errors });
       return res.status(201).json(serviceOrder);
     } catch (error) {
+      newrelic.noticeError(error, {
+        'serviceOrder.action': 'createFull',
+      });
       console.error(error)
       return res.status(500).json({ error: 'Internal server error' });
     }
@@ -60,6 +67,9 @@ export class ServiceOrderController {
       if (errors) return res.status(404).json({ error: errors });
       return res.status(200).json(serviceOrder);
     } catch (error) {
+      newrelic.noticeError(error, {
+        'serviceOrder.action': 'get',
+      });
       console.error(error)
       return res.status(500).json({ error: 'Internal server error' });
     }
@@ -75,6 +85,9 @@ export class ServiceOrderController {
       const { serviceOrders } = await serviceOrderService.list(filters);
       return res.status(200).json(serviceOrders);
     } catch (error) {
+      newrelic.noticeError(error, {
+        'serviceOrder.action': 'list',
+      });
       console.error(error)
       return res.status(500).json({ error: 'Internal server error' });
     }
@@ -86,6 +99,9 @@ export class ServiceOrderController {
       if (errors) return res.status(400).json({ error: errors });
       return res.status(200).json(serviceOrder);
     } catch (error) {
+      newrelic.noticeError(error, {
+        'serviceOrder.action': 'update',
+      });
       console.error(error)
       return res.status(500).json({ error: 'Internal server error' });
     }
@@ -97,6 +113,9 @@ export class ServiceOrderController {
       if (errors) return res.status(400).json({ error: errors });
       res.status(200).json(serviceOrder);
     } catch (error) {
+      newrelic.noticeError(error, {
+        'serviceOrder.action': 'restore',
+      });
       console.error(error)
       return res.status(500).json({ error: 'Internal server error' });
     }
@@ -108,6 +127,9 @@ export class ServiceOrderController {
       if (errors) return res.status(400).json({ error: errors });
       return res.sendStatus(204);
     } catch (error) {
+      newrelic.noticeError(error, {
+        'serviceOrder.action': 'delete',
+      });
       console.error(error)
       return res.status(500).json({ error: 'Internal server error' });
     }
@@ -122,6 +144,9 @@ export class ServiceOrderController {
       if (errors) return res.status(400).json({ error: errors });
       return res.status(200).json(serviceOrder);
     } catch (error) {
+      newrelic.noticeError(error, {
+        'serviceOrder.action': 'setMechanic',
+      });
       console.error(error)
       return res.status(500).json({ error: 'Internal server error' });
     }
@@ -136,6 +161,9 @@ export class ServiceOrderController {
       if (errors) return res.status(400).json({ error: errors });
       return res.status(200).json(serviceOrder);
     } catch (error) {
+      newrelic.noticeError(error, {
+        'serviceOrder.action': 'defineStatus',
+      });
       console.error(error)
       return res.status(500).json({ error: 'Internal server error' });
     }
@@ -147,6 +175,9 @@ export class ServiceOrderController {
       if (errors) return res.status(404).json({ error: errors });
       return res.status(200).json(serviceOrders);
     } catch (error) {
+      newrelic.noticeError(error, {
+        'serviceOrder.action': 'listByClient',
+      });
       console.error(error)
       return res.status(500).json({ error: 'Internal server error' });
     }
@@ -157,6 +188,9 @@ export class ServiceOrderController {
       const averageTime = await serviceOrderService.averageExecution()
       return res.status(200).json(averageTime);
     } catch(error){
+      newrelic.noticeError(error, {
+        'serviceOrder.action': 'averageExecution',
+      });
       console.error(error);
       return res.status(500).json({ error: 'Internal server error'});
     }
