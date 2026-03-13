@@ -11,6 +11,8 @@ spec:
       app: oficina-tech-challenge-api
   template:
     metadata:
+      annotations:
+        instrumentation.newrelic.com/inject: "newrelic/newrelic-instrumentation"
       labels:
         app: oficina-tech-challenge-api
     spec:
