@@ -19,6 +19,16 @@ spec:
       automountServiceAccountToken: false
       imagePullSecrets:
         - name: regcred
+
+      initContainers:
+        - name: prisma-migrate
+          image: teagou/oficina-tech-challenge:latest
+          imagePullPolicy: Always
+          command: ["npx", "prisma", "migrate", "deploy"]
+          envFrom:
+            - secretRef:
+                name: oficina-secrets 
+                 
       containers:
         - name: oficina-techchallenge
           image: teagou/oficina-tech-challenge:latest

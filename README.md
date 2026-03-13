@@ -50,7 +50,7 @@ Principais entregas:
 
 ### Vídeo demonstrativo: https://youtu.be/TT4g2X-X5QE
 
-### 🔹 Fase 2 – Qualidade, Escalabilidade e Automação (Atual)
+### 🔹 Fase 2 – Qualidade, Escalabilidade e Automação(Concluída)
 
 Objetivo:
 Evoluir a aplicação desenvolvida na Fase 1 para garantir qualidade, resiliência, escalabilidade e automação, utilizando práticas modernas de infraestrutura e entrega contínua.
@@ -72,6 +72,19 @@ Principais objetivos desta fase:
   - Deploy automatizado no cluster Kubernetes.
 
 ### Vídeo demonstrativo: https://youtu.be/Mt2KoIdG_48
+
+### 🔹 Fase 3 –  Monitoramento (Atual)
+
+Objetivo:
+Evoluir a aplicação desenvolvida na Fase 2 para elevar a aplicação a um nível de operação corporativa, utilizando práticas consolidadas de cloud, segurança e automação. O projeto foi segregado em quatro repositórios. Este representa o **Repositório 4**, sendo responsável exclusivamente pela lógica de negócios (API), empacotamento em containers e manifestos de implantação (Deployment, Service, HPA, Secrets e ConfigMaps). A infraestrutura subjacente (Cluster EKS e Banco de Dados RDS) é gerenciada externamente via Terraform.
+
+-Repositório 1: <a href="https://github.com/Thiteago/lambda-oficina-techchallenge">Lambda (Function Serverless)</a><br>
+-Repositório 2: <a href="https://github.com/pedrosrc/infra-terraform-tech-challenge" target="_blank">Infraestrutura Kubernetes (Terraform)</a> <br>
+-Repositório 3:<a href="https://github.com/pedrosrc/database-terraform-soat" target="_blank"> Infraestrutura do Banco de Dados Gerenciado (Terraform)</a><br> 
+
+#### 📘 Documentação de IaC (Infrastructure as Code)
+[Documentacao de Infraestrutura](docs/iac.md)
+
 ---
 
 ## 🧱 Arquitetura
@@ -137,36 +150,6 @@ O projeto segue a arquitetura **Clean Architecture** juntamente com **Domain-Dri
 
 - **Camada de Infraestrutura (Infrastructure Layer):**
   Implementa detalhes técnicos como persistência de dados (Prisma/PostgreSQL), envio de e-mails, autenticação JWT e integrações externas.
----
-
-### 🏗️ Infraestrutura Provisionada
-
-<p align="center">
-  <img src="https://i.imgur.com/19phLJL.png"
-       alt="Diagrama dos componentes"
-       width="300" />
-</p>
-
-A infraestrutura da aplicação é provisionada na AWS utilizando Infrastructure as Code (IaC) com Terraform, garantindo reprodutibilidade, versionamento e automação.
-
-Componentes de infraestrutura:
-- **Amazon EKS (Elastic Kubernetes Service):**
-  Cluster Kubernetes responsável pela orquestração dos containers da aplicação.
-
-- **Kubernetes:**
-  Utilizado para gerenciar:
-  - Deployments da API;
-  - Services para exposição interna/externa;
-  - ConfigMaps e Secrets para configuração e dados sensíveis;
-  - Horizontal Pod Autoscaler (HPA) para escalabilidade automática baseada em métricas de CPU/memória.
-
-- **Docker:**
-  A aplicação é empacotada em imagens Docker utilizadas tanto no ambiente local quanto no cluster Kubernetes.
-
-- **Terraform:**
-  Responsável pelo provisionamento do cluster EKS e demais recursos necessários, permitindo automação completa da infraestrutura.
-
-  **Nota**: O Terraform é executado localmente neste projeto, visando maior comodidade no desenvolvimento e controle de custos, especialmente devido às limitações de crédito do ambiente AWS Academy.
 
 ---
 ### 🔄 Fluxo de Deploy (CI/CD)
@@ -218,10 +201,6 @@ Crie um arquivo `.env` na raiz do projeto com as seguintes variáveis:
 DATABASE_URL=postgresql://usuario:senha@db:5432/oficina
 JWT_SECRET=sua_chave_secreta_aqui
 ```
-
-### 📘 Documentação de IaC (Infrastructure as Code)
-[Documentação de Infraestrutura](infra/infra.md)
-
 
 ### ▶️ Executar com Docker Compose
 
