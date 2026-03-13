@@ -2,7 +2,7 @@ name: CD - Build e Deploy no EKS
 
 on:
   push:
-    branches: ['main', 'master']
+    branches: ['main']
 
 env:
   DOCKER_IMAGE_NAME: teagou/oficina-tech-challenge
@@ -67,7 +67,6 @@ jobs:
           JWT_SECRET: ${{ secrets.JWT_SECRET }}
           DOCKER_CONFIG_JSON: ${{ secrets.DOCKER_CONFIG_JSON }}
         run: |
-          # Gera o regcred
           cat <<EOF > k8s/templates/api/regcred.yaml
           apiVersion: v1
           data:
@@ -77,11 +76,9 @@ jobs:
             name: regcred
           type: kubernetes.io/dockerconfigjson
           EOF
-          
-          # Injeta variáveis no secret da API
+        
           envsubst < k8s/templates/api/secret.template.yaml > k8s/templates/api/secret.yaml
           
-          # Aplica os segredos no cluster
           kubectl apply -f k8s/templates/api/regcred.yaml
           kubectl apply -f k8s/templates/api/secret.yaml
 
