@@ -2,7 +2,7 @@ name: CD - Build e Deploy no EKS
 
 on:
   push:
-    branches: ['**']
+    branches: ['main']
 
 env:
   DOCKER_IMAGE_NAME: teagou/oficina-tech-challenge
