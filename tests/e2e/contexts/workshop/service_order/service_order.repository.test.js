@@ -19,6 +19,7 @@ jest.mock('../../../../../src/shared/infra/database/prisma.js', () => ({
     },
     service_Order_Status_History: {
       create: jest.fn(),
+      findFirst: jest.fn()
     },
     service: {
       findMany: jest.fn(),
@@ -308,6 +309,7 @@ describe('ServiceOrderRepository', () => {
       };
 
       prismaMock.service_Order.findUnique.mockResolvedValue(mockServiceOrder);
+      prismaMock.service_Order_Status_History.findFirst.mockResolvedValue(mockStatusHistory);
       prismaMock.service_Order_Status_History.create.mockResolvedValue(mockStatusHistory);
 
       const result = await serviceOrderRepository.defineStatus(1, 'FINISHED');
@@ -326,6 +328,13 @@ describe('ServiceOrderRepository', () => {
           }
         }
       });
+
+      expect(prismaMock.service_Order_Status_History.findFirst).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: { serviceOrderId: 1 }
+        })
+      );
+
       expect(prismaMock.stockTransaction.create).toHaveBeenCalledWith({
         data: {
           items: {
@@ -377,6 +386,7 @@ describe('ServiceOrderRepository', () => {
       };
 
       prismaMock.service_Order_Status_History.create.mockResolvedValue(mockStatusHistory);
+      prismaMock.service_Order_Status_History.findFirst.mockResolvedValue(mockStatusHistory);
 
       const result = await serviceOrderRepository.defineStatus(1, 'IN_PROGRESS');
 
@@ -406,6 +416,11 @@ describe('ServiceOrderRepository', () => {
           }
         }
       });
+      expect(prismaMock.service_Order_Status_History.findFirst).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: { serviceOrderId: 1 }
+        })
+      );
       expect(result).toBeInstanceOf(ServiceOrder);
     });
   });
