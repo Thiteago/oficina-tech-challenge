@@ -17,7 +17,7 @@ A escolha do PostgreSQL como Sistema Gerenciador de Banco de Dados Relacional (S
 ### 2. Diagrama Entidade-Relacionamento (ER)
 A representação visual de todas as tabelas, campos e cardinalidades foi desenhada e está mantida ativamente na plataforma Miro.
 
-[🔗 Clique aqui para visualizar o Diagrama ER Completo no Miro]()
+[🔗 Clique aqui para visualizar o Diagrama ER Completo no Miro](https://miro.com/app/board/uXjVGwy5tfs=/?share_link_id=690176173752)
 
 ### 3. Explicação dos Relacionamentos e Domínios
 
